@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Resurrection Watch</title>
+<style>
+  :root { color-scheme: light dark; --line: #8885; --muted: #8889; --accent: #2563eb; --ok: #15803d; --wait: #b7791f; --bad: #c2410c; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #3b82f6; --ok: #4ade80; --wait: #f2b600; --bad: #fb923c; } }
+  body { font: 14px/1.5 -apple-system, "Helvetica Neue", "Apple SD Gothic Neo", sans-serif; width: 300px; margin: 0; padding: 16px; box-sizing: border-box; }
+  .head { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .head img { width: 16px; height: 16px; }
+  .state { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; }
+  .dot { flex: none; width: 10px; height: 10px; border-radius: 5px; background: var(--bad); }
+  .dot.connected { background: var(--ok); }
+  .dot.pending, .dot.connecting { background: var(--wait); }
+  .code { font: 700 46px/1.1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .22em; margin: 12px 0 2px; text-align: center; }
+  .detail { margin-top: 6px; color: var(--muted); }
+  .detail:empty { display: none; }
+  button.main { display: block; width: 100%; margin-top: 14px; padding: 11px 12px; font: 600 15px/1.2 inherit; font-family: inherit; border-radius: 9px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.main:disabled { opacity: .55; cursor: default; }
+  .msg { margin-top: 8px; font-size: 13px; color: var(--bad); }
+  .msg:empty { display: none; }
+  .foot { display: flex; justify-content: space-between; margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .foot a { color: inherit; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="head"><img src="icons/icon-16.png" alt=""><span>Resurrection Watch</span></div>
+  <div aria-live="polite">
+    <div class="state"><span id="dot" class="dot"></span><span id="title">확인 중…</span></div>
+    <div id="code" class="code" hidden></div>
+    <div id="detail" class="detail"></div>
+  </div>
+  <button id="main" class="main" type="button" hidden></button>
+  <div id="msg" class="msg"></div>
+  <div class="foot"><a href="#" id="options">설정 열기</a><span id="version"></span></div>
+  <script src="lib/view.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

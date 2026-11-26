@@ -1,0 +1,34 @@
+/* Settings: one scrolling column of ruled sections. Label cell | option cells on a fixed grid of whole pixels.
+   Every cell has a fixed height; text lives in rz-1line only. Selected = inverted (ink), never colour alone. */
+.st { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: $color-bg; color: $color-ink; overflow: hidden; }
+.st-scroll { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.st-row { display: flex; flex-direction: row; flex-wrap: nowrap; border-bottom: $rule solid $color-ink; }
+.st-lab { width: 160px; flex: 0 0 160px; display: flex; align-items: center; padding: 0 $space-3; background: $color-surface; border-right: $rule solid $color-ink; }
+.st-labt { width: 100%; font-size: $text-md; font-weight: $weight-heavy; letter-spacing: $tracking; color: $color-ink; }
+.st-opts { flex: 1 1 0px; display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+.st-cell { height: 72px; flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 0 $space-3; overflow: hidden; background: $color-bg; color: $color-ink; cursor: pointer; border-left: $rule solid $color-ink; }
+.st-cell.is-first { border-left: 0; }
+.st-cell.is-below { border-top: $rule solid $color-ink; }
+.st-cell.is-info { cursor: default; background: $color-bg; }
+.st-t { font-size: $text-md; font-weight: $weight-heavy; }
+.st-d { margin-top: 2px; font-size: $text-xs; font-weight: 700; color: $color-text-dim; }
+.st-cell.is-sel { background: $color-ink; color: $color-on-ink; }
+.st-cell.is-sel .st-d { color: $color-on-ink; }
+.st-cell.is-pressing { background: $color-accent; color: $color-on-fill; }
+.st-cell.is-pressing .st-d { color: $color-on-fill; }
+.st-toast { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; line-height: 38px; padding: 0 $space-3; background: $color-ink; color: $color-on-ink; border-top: $rule solid $color-ink; font-size: $text-md; font-weight: 700; text-align: center; opacity: 0; visibility: hidden; }
+.st-toast.is-on { opacity: 1; visibility: visible; }
+.rz-w0 .st-lab { width: 104px; flex-basis: 104px; padding: 0 $space-1; }
+.rz-w0 .st-labt { font-size: $text-sm; }
+.rz-w0 .st-cell { padding: 0 $space-2; }
+.rz-short .st-cell { height: 56px; }
+.rz-short .st-d { display: none; }
+
+/* the "what to do on the Mac" panel opened from a connection-status row: the Watch remote's look (pale panel on the body) */
+.st-glayer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: $color-rams-body; }
+.st-gpanel { position: absolute; top: 14px; right: 14px; bottom: 80px; left: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: $color-rams-dial; }
+.st-gclose { position: absolute; right: 14px; bottom: 14px; left: 14px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 26px; background: $color-rams-key; color: $color-rams-on-key; font-size: $text-md; font-weight: $weight-heavy; cursor: pointer; }
+.st-gclose.is-pressing { background: $color-ink; color: $color-on-ink; }
+.st-gclose-t { width: 100%; text-align: center; }
+.rz-w0 .st-gpanel, .rz-short .st-gpanel { top: 8px; right: 8px; bottom: 68px; left: 8px; }
+.rz-w0 .st-gclose, .rz-short .st-gclose { right: 8px; bottom: 8px; left: 8px; height: 52px; }

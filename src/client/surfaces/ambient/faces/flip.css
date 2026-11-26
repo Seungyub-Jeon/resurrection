@@ -1,0 +1,32 @@
+/* Clock face `flip` (docs/DESIGN.md). Three identical cards HH MM SS: an OBJECT on the sheet (off-white card,
+   black block numerals, hinge pins, a seam through the middle row). Corner radius is set in JS (6 % of the card
+   width): the one deliberate exception to radius 0. Flat fills only. The fold is a CSS animation of transform
+   (scaleY about the seam: 2D, no perspective, nothing can leave the card). All selectors are prefixed .cf-flip-. */
+.cf-flip-group { position: absolute; }
+.cf-flip-card { position: absolute; overflow: hidden; background: $color-flip-lo; border: 3px solid $color-flip-rule; }
+.cf-flip-clip { position: absolute; overflow: hidden; }
+.cf-flip-half { position: absolute; overflow: hidden; }
+.cf-flip-top { background: $color-flip-hi; }
+.cf-flip-bot { background: $color-flip-lo; }
+.cf-flip-leaf { display: none; will-change: transform; z-index: 2; }
+.cf-flip-leaf-top { background: $color-flip-hi; transform-origin: 50% 100%; }
+.cf-flip-leaf-bot { background: $color-flip-lo; transform-origin: 50% 0%; transform: scaleY(0); }
+@-webkit-keyframes cf-flip-fall { from { -webkit-transform: scaleY(1); } to { -webkit-transform: scaleY(0); } }
+@keyframes cf-flip-fall { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+@-webkit-keyframes cf-flip-rise { from { -webkit-transform: scaleY(0); } to { -webkit-transform: scaleY(1); } }
+@keyframes cf-flip-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.cf-flip-leaf-top.is-run { -webkit-animation: cf-flip-fall 180ms ease-in forwards; animation: cf-flip-fall 180ms ease-in forwards; }
+.cf-flip-leaf-bot.is-run { -webkit-animation: cf-flip-rise 220ms ease-out 180ms both; animation: cf-flip-rise 220ms ease-out 180ms both; }
+@-webkit-keyframes cf-flip-fall2 { from { -webkit-transform: scaleY(1); } to { -webkit-transform: scaleY(0); } }
+@keyframes cf-flip-fall2 { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+@-webkit-keyframes cf-flip-rise2 { from { -webkit-transform: scaleY(0); } to { -webkit-transform: scaleY(1); } }
+@keyframes cf-flip-rise2 { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.cf-flip-leaf-top.is-run2 { -webkit-animation: cf-flip-fall2 180ms ease-in forwards; animation: cf-flip-fall2 180ms ease-in forwards; }
+.cf-flip-leaf-bot.is-run2 { -webkit-animation: cf-flip-rise2 220ms ease-out 180ms both; animation: cf-flip-rise2 220ms ease-out 180ms both; }
+.cf-flip-pair { position: absolute; }
+.cf-flip-px { position: absolute; background: $color-flip-num; }
+.cf-flip-ampm { position: absolute; z-index: 1; font-weight: $weight-heavy; letter-spacing: $tracking; color: $color-flip-num; white-space: nowrap; }
+.cf-flip-seam { position: absolute; height: 2px; background: $color-flip-seam; z-index: 3; }
+.cf-flip-inner { position: absolute; height: 1px; background: $color-flip-line; z-index: 3; }
+.cf-flip-pin { position: absolute; background: $color-flip-hinge; z-index: 4; }
+.cf-flip-card.is-sec .cf-flip-pin { background: $color-flip-sec; }

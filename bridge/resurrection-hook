@@ -1,0 +1,314 @@
+#!/bin/sh
+# Resurrection hook bridge.   (protocol: rz-req-v1 / rz-res-v1)
+#
+#   resurrection-hook <agent> <event>        agent: claude | codex | agy
+#
+# Invoked by an agent's command hook. Reads the hook JSON on stdin and POSTs it
+# verbatim to the local Resurrection server (/local/agents/hook), together with
+# the terminal identity of the agent process (headers). Never interprets the
+# payload: it is copied to a private temp file and sent as the request body.
+#
+# Trust (see src/host/core/local-proof.ts):
+#   - The secret itself is never sent. Each request is signed:
+#       X-RZ-Auth-Sig = HMAC-SHA256(secret, "rz-req-v1\n<METHOD>\n<path?query>\n<ts>\n<nonce>\n<sha256(body)>")
+#   - Whatever answers on the port must prove it knows the secret:
+#       X-RZ-Proof    = HMAC-SHA256(secret, "rz-res-v1\n<nonce>\n<status>\n<sha256(response body)>")
+#     Without a valid proof nothing is printed (no decision: the agent asks in
+#     its own terminal as usual), so a process squatting on the port while the
+#     server is down can neither learn the secret nor approve anything.
+#   - The secret never reaches disk or argv: HMAC is computed here with shell
+#     arithmetic + `openssl dgst -sha256` reading stdin, and curl reads its
+#     header configuration from a pipe (`-K -`).
+#
+# Contract with the agent:
+#   - Always exits 0. Empty stdout means "no decision" (the agent proceeds as if
+#     no hook were installed).
+#   - Ordinary events: one short POST, then exit (connect timeout 0.3 s,
+#     total at most 1 s even if the server hangs).
+#   - PermissionRequest (claude, codex): registers the request (at most 2 s); if
+#     the server holds it (202 + token, with a valid proof), waits on /wait for
+#     the answer. Prints the response body verbatim on stdout only when the
+#     server returns 200 with a valid proof.
+#     A server that is down or wedged therefore costs at most ~2 s.
+#   - agy: always prints `{}` (its documented neutral output; agy is display-only).
+#
+# Environment:
+#   RESURRECTION_HOME   home folder (default ~/.resurrection); holds local-secret, config.json, runtime.json
+#   RESURRECTION_PORT   override the port (default: runtime.json of a live server,
+#                       else config.json "port", else 8787)
+#   RESURRECTION_HOOK_DEBUG=1   print curl errors and proof failures on stderr
+#
+# Dependencies: /bin/sh, curl, openssl, od, ps, sed, tr, cut, mktemp, date (all stock on macOS).
+#   openssl may be LibreSSL or OpenSSL 3: only the last 64-hex run of `dgst -sha256` output is used.
+#   If curl, openssl, od, tr, cut, sed, mktemp or date is missing there is no decision (and with
+#   RESURRECTION_HOOK_DEBUG=1 the missing tool is named on stderr). ps is optional (no terminal identity).
+
+set -f   # no pathname expansion anywhere (ps prints '??')
+agent=$1
+event=$2
+
+# Only plain identifiers reach the URL.
+case "$agent" in
+  claude|codex|agy) ;;
+  *) cat >/dev/null 2>&1; exit 0 ;;
+esac
+
+# Every exit path goes through here: drain stdin if unread, neutral output.
+finish() {
+  [ "$agent" = agy ] && printf '{}'
+  exit 0
+}
+
+case "$event" in
+  ''|*[!A-Za-z0-9_-]*) cat >/dev/null 2>&1; finish ;;
+esac
+
+errout=/dev/null
+[ "${RESURRECTION_HOOK_DEBUG:-}" = 1 ] && errout=/dev/stderr
+debug() { [ "$errout" = /dev/stderr ] && echo "resurrection-hook: $*" >&2; return 0; }
+
+# Every tool the signing path needs. Without one of them there is no way to sign, so: no decision.
+for tool in curl openssl od tr cut sed mktemp date; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    debug "required tool not found in PATH: $tool (no decision)"
+    cat >/dev/null 2>&1
+    finish
+  fi
+done
+
+home=${RESURRECTION_HOME:-"$HOME/.resurrection"}
+secret_file="$home/local-secret"
+if [ ! -r "$secret_file" ]; then
+  cat >/dev/null 2>&1
+  finish
+fi
+
+port=${RESURRECTION_PORT:-}
+# A running server records its real port (and pid) in runtime.json; trust it only while that pid lives.
+if [ -z "$port" ] && [ -r "$home/runtime.json" ]; then
+  rt_pid=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$home/runtime.json" 2>/dev/null | head -n 1)
+  if [ -n "$rt_pid" ] && kill -0 "$rt_pid" 2>/dev/null; then
+    port=$(sed -n 's/.*"port"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$home/runtime.json" 2>/dev/null | head -n 1)
+  fi
+fi
+if [ -z "$port" ] && [ -r "$home/config.json" ]; then
+  port=$(sed -n 's/.*"port"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$home/config.json" 2>/dev/null | head -n 1)
+fi
+case "$port" in
+  ''|*[!0-9]*) port=8787 ;;
+esac
+
+umask 077
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/rz-hook.XXXXXX" 2>/dev/null) || { cat >/dev/null 2>&1; finish; }
+cpid=
+cleanup() {
+  [ -n "$cpid" ] && kill "$cpid" 2>/dev/null
+  rm -rf "$tmp"
+}
+trap 'cleanup; finish' HUP INT TERM
+trap 'cleanup' EXIT
+
+# 1. Payload: copied byte for byte, never parsed or evaluated.
+cat >"$tmp/body" 2>/dev/null
+
+# 2. Terminal identity. Walk up to the first process with a terminal.
+# AGY can give its hook shell a terminal too. Use the AGY ancestor itself
+# so the session stays visible after that shell exits.
+agent_pid=
+agent_tty=
+p=$$
+i=0
+while [ "$i" -lt 8 ] && [ "$p" -gt 1 ] 2>/dev/null; do
+  if [ "$agent" = agy ]; then
+    line=$(ps -o ppid= -o tty= -o comm= -p "$p" 2>/dev/null) || break
+  else
+    line=$(ps -o ppid= -o tty= -p "$p" 2>/dev/null) || break
+  fi
+  set -- $line          # globbing is off (set -f): "ppid tty [comm]"
+  [ "$#" -ge 2 ] || break
+  # comm is everything after the first two fields: an executable path may contain spaces.
+  comm=${line#*"$1"}
+  comm=${comm#*"$2"}
+  comm=${comm#"${comm%%[! ]*}"}
+  comm=${comm%"${comm##*[! ]}"}
+  case "$2" in
+    '??'|'?'|'-') ;;
+    *)
+      case "$agent:${comm##*/}" in
+        agy:agy|claude:*|codex:*) agent_pid=$p; agent_tty=$2; break ;;
+      esac
+      ;;
+  esac
+  p=$1
+  i=$((i + 1))
+done
+
+# Header values are restricted to a safe character set (no quotes, no newlines).
+clean() {
+  case "$1" in
+    *[!A-Za-z0-9:/._%@=+,-]*) printf '%s' "$1" | tr -cd 'A-Za-z0-9:/._%@=+,-' | cut -c1-200 ;;
+    *) if [ "${#1}" -le 200 ]; then printf '%s' "$1"; else printf '%s' "$1" | cut -c1-200; fi ;;
+  esac
+}
+
+secret=$(tr -cd 'A-Za-z0-9' <"$secret_file" 2>/dev/null)
+[ -n "$secret" ] || finish
+
+# 3. HMAC-SHA256 without exposing the key. The inner/outer pads are built as
+#    printf octal escapes with shell arithmetic (no fork per byte); openssl only
+#    ever reads "pad || data" on stdin. The key lives in shell variables and pipes.
+# The output format differs between implementations ("hex *stdin" with -r, "(stdin)= hex" in LibreSSL,
+# "SHA2-256(stdin)= hex" in OpenSSL 3), so take the last run of 64 hex digits on the line, whatever surrounds it.
+sha256_hex() { openssl dgst -sha256 2>/dev/null | sed -n 's/.*\([0-9a-f]\{64\}\).*/\1/p' | tail -n 1; }
+
+# hex string → printf format of octal escapes in $hf ("41ff" → "\101\377"); no forks
+hex_fmt() {
+  hx=$1
+  hf=
+  while [ -n "$hx" ]; do
+    hb=${hx%"${hx#??}"}
+    hx=${hx#??}
+    hv=$((0x$hb))
+    hf="$hf\\$((hv / 64))$((hv / 8 % 8))$((hv % 8))"
+  done
+}
+
+# HMAC key = the secret's bytes (64 hex characters for secrets the server creates).
+key_hex=$(printf '%s' "$secret" | od -An -v -tx1 | tr -d ' \n')
+if [ "${#key_hex}" -gt 128 ]; then
+  key_hex=$(printf '%s' "$secret" | sha256_hex)
+fi
+ipad=
+opad=
+kh=$key_hex
+n=0
+while [ "$n" -lt 64 ]; do
+  if [ -n "$kh" ]; then
+    kb=${kh%"${kh#??}"}
+    kh=${kh#??}
+  else
+    kb=00
+  fi
+  v=$((0x$kb ^ 54))     # 0x36
+  ipad="$ipad\\$((v / 64))$((v / 8 % 8))$((v % 8))"
+  v=$((0x$kb ^ 92))     # 0x5c
+  opad="$opad\\$((v / 64))$((v / 8 % 8))$((v % 8))"
+  n=$((n + 1))
+done
+unset key_hex kh kb v secret
+
+# hmac_hex: message on stdin → lowercase hex HMAC-SHA256(secret, message) on stdout
+hmac_hex() {
+  inner=$({ printf "$ipad"; cat; } | sha256_hex)
+  if [ "${#inner}" != 64 ]; then debug "openssl produced no SHA-256 digest while signing"; return 1; fi
+  hex_fmt "$inner"
+  { printf "$opad"; printf "$hf"; } | sha256_hex
+}
+
+new_nonce() { od -An -N16 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n'; }
+EMPTY_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+wait_mode=0
+if [ "$event" = "PermissionRequest" ] && [ "$agent" != "agy" ]; then
+  wait_mode=1
+fi
+
+# 4. curl configuration (headers, including the request signature) is generated
+#    on demand and piped to `curl -K -`: it never touches the disk and never
+#    appears in argv (`ps`). printf is a shell builtin, so it is not exec'd either.
+curlconf() {
+  printf 'header = "X-RZ-Auth-Ts: %s"\n' "$a_ts"
+  printf 'header = "X-RZ-Auth-Nonce: %s"\n' "$a_nonce"
+  printf 'header = "X-RZ-Auth-Body: %s"\n' "$a_body"
+  printf 'header = "X-RZ-Auth-Sig: %s"\n' "$a_sig"
+  printf 'header = "Content-Type: application/json"\n'
+  printf 'header = "X-RZ-Pid: %s"\n' "$h_pid"
+  printf 'header = "X-RZ-Tty: %s"\n' "$h_tty"
+  printf 'header = "X-RZ-Hook-Pid: %s"\n' "$$"
+  printf 'header = "X-RZ-Term-Program: %s"\n' "$h_prog"
+  printf 'header = "X-RZ-Iterm-Session: %s"\n' "$h_iterm"
+  printf 'header = "X-RZ-Term-Session: %s"\n' "$h_term"
+  printf 'header = "X-RZ-Tmux: %s"\n' "$h_tmux"
+  printf 'header = "X-RZ-Tmux-Pane: %s"\n' "$h_pane"
+  printf 'header = "X-RZ-Wait: %s"\n' "$wait_mode"
+}
+h_pid=$(clean "$agent_pid")
+h_tty=$(clean "$agent_tty")
+h_prog=$(clean "${TERM_PROGRAM:-}")
+h_iterm=$(clean "${ITERM_SESSION_ID:-}")
+h_term=$(clean "${TERM_SESSION_ID:-}")
+h_tmux=$(clean "${TMUX:-}")
+h_pane=$(clean "${TMUX_PANE:-}")
+
+# sign <METHOD> <path?query> <body sha256>: fresh timestamp, nonce and signature (a_*)
+sign() {
+  a_ts=$(date +%s)
+  a_nonce=$(new_nonce)
+  a_body=$3
+  a_sig=$(printf 'rz-req-v1\n%s\n%s\n%s\n%s\n%s' "$1" "$2" "$a_ts" "$a_nonce" "$a_body" | hmac_hex)
+}
+
+# Run curl in the background and `wait` for it, so a TERM from the agent (e.g.
+# the prompt was answered at the keyboard) interrupts at once and closes the request.
+#   fetch <max seconds> <METHOD> <path?query> <body sha256>
+#     → writes $tmp/out, $tmp/hdr and $tmp/code; sets $code
+fetch() {
+  ft=$1
+  sign "$2" "$3" "$4"
+  url="http://127.0.0.1:$port$3"
+  if [ "$2" = POST ]; then set -- -X POST --data-binary "@$tmp/body"; else set --; fi
+  : >"$tmp/hdr"
+  # `$!` of a background pipeline is its last command: curl.
+  curlconf | curl -q -s -S -K - --connect-timeout 0.3 --max-time "$ft" \
+    -D "$tmp/hdr" -o "$tmp/out" -w '%{http_code}' "$@" "$url" >"$tmp/code" 2>"$errout" &
+  cpid=$!
+  wait "$cpid"
+  cpid=
+  code=$(cat "$tmp/code" 2>/dev/null)
+}
+
+# proven: did the last response come from a server that knows the secret?
+proven() {
+  got=$(tr -d '\r' <"$tmp/hdr" 2>/dev/null | tr 'A-Z' 'a-z' | sed -n 's/^x-rz-proof:[[:space:]]*\([0-9a-f]\{64\}\)[[:space:]]*$/\1/p' | tail -n 1)
+  if [ -z "$got" ]; then
+    debug "no server proof from 127.0.0.1:$port (not Resurrection, or a server older than the bridge)"
+    return 1
+  fi
+  if [ -s "$tmp/out" ]; then r_sha=$(sha256_hex <"$tmp/out"); else r_sha=$EMPTY_SHA256; fi
+  want=$(printf 'rz-res-v1\n%s\n%s\n%s' "$a_nonce" "$code" "$r_sha" | hmac_hex)
+  # The nonce is fresh per request, so an early-exit string comparison leaks nothing reusable.
+  if [ "${#want}" = 64 ] && [ "$got" = "$want" ]; then return 0; fi
+  debug "bad server proof from 127.0.0.1:$port (a server with a different home/secret?)"
+  return 1
+}
+
+# Phase 1: deliver the event. Ordinary events are never held (at most 1 s).
+# Permission requests get an immediate answer too (at most 2 s): a decision,
+# "no decision", or 202 {"wait":"<token>"} when the server is holding it.
+b_sha=$(sha256_hex <"$tmp/body")
+if [ "${#b_sha}" != 64 ]; then
+  debug "openssl produced no SHA-256 digest (is \`openssl dgst -sha256\` working? no decision)"
+  finish
+fi
+if [ "$wait_mode" = 1 ]; then p1=2; else p1=1; fi
+fetch "$p1" POST "/local/agents/hook?agent=$agent&event=$event" "$b_sha"
+[ "$wait_mode" = 1 ] || finish
+
+ok=0
+if [ "$code" = 202 ] && proven; then
+  # Phase 2: wait for the tablet's answer (the server releases it before this limit).
+  token=$(sed -n 's/.*"wait"[[:space:]]*:[[:space:]]*"\([0-9a-f][0-9a-f]*\)".*/\1/p' "$tmp/out" 2>/dev/null | head -n 1)
+  max_time=${RESURRECTION_HOOK_MAX_TIME:-595}
+  case "$max_time" in ''|*[!0-9]*) max_time=595 ;; esac
+  : >"$tmp/out"
+  code=
+  if [ -n "$token" ]; then
+    fetch "$max_time" GET "/local/agents/wait?token=$token" "$EMPTY_SHA256"
+    [ "$code" = 200 ] && [ -s "$tmp/out" ] && proven && ok=1
+  fi
+elif [ "$code" = 200 ] && [ -s "$tmp/out" ] && proven; then
+  ok=1
+fi
+
+[ "$ok" = 1 ] && cat "$tmp/out"
+finish

@@ -1,0 +1,36 @@
+/* The "what to do on the Mac" panel (core/guide.ts), in the Watch remote's look: it sits inside a pale rounded panel,
+   the step numbers are dark round marks. Title and foot are one-line / two-line cells; everything between them lives in
+   ONE rz-scroll area, so a long instruction on a small screen scrolls instead of being cut. Whole pixels per bucket. */
+.gd { width: 100%; max-width: 640px; max-height: 100%; display: flex; flex-direction: column; padding: 28px 28px 24px; text-align: left; color: $color-text; }
+.gd-title { width: 100%; font-size: 28px; font-weight: $weight-heavy; color: $color-ink; }
+.gd-code { width: 100%; margin-top: 12px; font-size: 64px; font-weight: $weight-heavy; letter-spacing: 10px; font-variant-numeric: tabular-nums; color: $color-ink; }
+.gd-scroll { flex: 0 1 auto; margin-top: 14px; }
+.gd-lead { margin-bottom: 14px; font-size: 17px; line-height: 1.4; font-weight: $weight-heavy; color: $color-ink; }
+.gd-step { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: flex-start; margin-bottom: 16px; }
+.gd-n { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 20px; background: $color-rams-key; color: $color-rams-on-key; font-size: 20px; line-height: 40px; font-weight: $weight-heavy; text-align: center; }
+.gd-st { flex: 1 1 0px; margin-left: 14px; padding-top: 4px; font-size: 22px; line-height: 1.4; color: $color-ink; }
+.gd-lit { padding: 0 6px; border-radius: 6px; background: $color-rams-body; font-weight: $weight-heavy; }
+.gd-note { margin-bottom: 12px; font-size: 20px; line-height: 1.5; color: $color-ink; }
+.gd-foot { width: 100%; margin-top: 12px; font-size: 15px; font-weight: 700; color: $color-rams-legend; }
+
+.rz-w0 .gd { padding: 18px 16px 14px; }
+.rz-w0 .gd-title { font-size: 22px; }
+.rz-w0 .gd-code { font-size: 48px; letter-spacing: 6px; margin-top: 8px; }
+.rz-w0 .gd-scroll { margin-top: 10px; }
+.rz-w0 .gd-lead { font-size: 15px; margin-bottom: 10px; }
+.rz-w0 .gd-step { margin-bottom: 12px; }
+.rz-w0 .gd-n { width: 32px; height: 32px; flex-basis: 32px; border-radius: 16px; font-size: 17px; line-height: 32px; }
+.rz-w0 .gd-st { margin-left: 10px; padding-top: 3px; font-size: 17px; }
+.rz-w0 .gd-note { font-size: 17px; }
+.rz-w0 .gd-foot { font-size: $text-xs; }
+
+.rz-short .gd { padding: 10px 14px 8px; }
+.rz-short .gd-title { font-size: 19px; }
+.rz-short .gd-code { font-size: 40px; letter-spacing: 6px; margin-top: 4px; }
+.rz-short .gd-scroll { margin-top: 6px; }
+.rz-short .gd-lead { font-size: $text-xs; margin-bottom: 6px; }
+.rz-short .gd-step { margin-bottom: 6px; }
+.rz-short .gd-n { width: 28px; height: 28px; flex-basis: 28px; border-radius: 14px; font-size: 15px; line-height: 28px; }
+.rz-short .gd-st { margin-left: 10px; padding-top: 2px; font-size: 15px; line-height: 1.3; }
+.rz-short .gd-note { font-size: 15px; margin-bottom: 6px; }
+.rz-short .gd-foot { margin-top: 6px; font-size: $text-xs; }

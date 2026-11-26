@@ -1,0 +1,260 @@
+/* Watch: ONE object on the sheet, after Dieter Rams: a calm body carrying THE REMOTE (a display, one dial, round keys
+   with printed legends) and the INDEX (a pale rounded panel with the transcript, pill keys above and below it).
+   Colour only where it means something: dark key = on / selected, orange = the one thing to notice, yellow = loop.
+   Landscape: index on the left, remote on the right. Portrait: index on top, remote below (display | dial, keys in one row), under the thumb.
+   Narrow / short screens drop the dial and get a play key. Sizes are whole pixels per bucket; nothing scales fluidly.
+   Text only in rz-1line / rz-2line / rz-scroll. */
+.wt { position: absolute; top: 0; right: 0; bottom: 0; left: 0; color: $color-text; background: $color-rams-body; overflow: hidden; }
+
+/* extension not connected / no video: the guide (core/guide.ts) sits on a pale rounded panel on the body, like the transcript panel */
+.wt-state { position: absolute; top: 14px; right: 14px; bottom: 14px; left: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: $color-rams-dial; }
+
+.wt-body { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+
+/* ---- geometry: display (top, fixed) / dial (between) / keys (bottom, fixed) inside the remote */
+.wt-remote { position: absolute; top: 0; right: 0; bottom: 0; width: 44%; overflow: hidden; }
+.wt-index { position: absolute; top: 0; right: 44%; bottom: 0; left: 0; display: flex; flex-direction: column; padding: 14px 0 12px 14px; overflow: hidden; }
+.wt-hero { position: absolute; top: 14px; left: 14px; right: 14px; height: 186px; padding: 12px 16px; overflow: hidden; border-radius: 10px; background: $color-rams-display; color: $color-rams-disp-ink; }
+.wt-jogcell { position: absolute; top: 200px; left: 0; right: 0; bottom: 182px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.wt-band { position: absolute; left: 14px; right: 14px; bottom: 12px; height: 170px; display: flex; flex-direction: column; overflow: hidden; }
+
+.rz-portrait .wt-remote { width: auto; top: auto; left: 0; right: 0; bottom: 0; height: 372px; }
+.rz-portrait .wt-index { top: 0; left: 0; right: 0; bottom: 372px; padding: 14px 14px 0; }
+.rz-portrait .wt-hero { right: 266px; height: 232px; }
+.rz-portrait .wt-jogcell { top: 0; left: auto; right: 0; width: 264px; height: 260px; bottom: auto; }
+.rz-portrait .wt-band { height: 90px; flex-direction: row; }
+
+/* narrow (phone) and short (phone on its side): no dial */
+.rz-w0 .wt-jogcell, .rz-short .wt-jogcell { display: none; }
+.rz-portrait.rz-w0 .wt-remote { height: 338px; }
+.rz-portrait.rz-w0 .wt-index { bottom: 338px; padding: 10px 10px 0; }
+.rz-portrait.rz-w0 .wt-hero { top: 10px; left: 10px; right: 10px; height: 166px; padding: 10px 12px; }
+.rz-portrait.rz-w0 .wt-hero .wt-title { font-size: 18px; }
+.rz-portrait.rz-w0 .wt-band { left: 10px; right: 10px; bottom: 8px; height: 146px; flex-direction: column; }
+.rz-short .wt-hero { top: 8px; left: 8px; right: 8px; height: auto; bottom: 122px; padding: 8px 12px; }
+.rz-short .wt-band { left: 8px; right: 8px; bottom: 8px; height: 106px; }
+.rz-short .wt-index { padding: 8px 0 8px 8px; }
+.rz-w0 .wt-state, .rz-short .wt-state { top: 8px; right: 8px; bottom: 8px; left: 8px; }
+
+/* ---- display */
+.wt-chan { font-size: $text-xs; font-weight: $weight-heavy; letter-spacing: $tracking; }
+.wt-title { margin-top: 6px; font-size: 19px; font-weight: 700; }
+.wt-time-row { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; margin-top: 6px; }
+.wt-now { width: 190px; flex: 0 0 190px; font-size: 42px; font-weight: $weight-heavy; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.wt-dur { flex: 1 1 0px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wt-chap { margin-top: 2px; font-size: $text-xs; font-weight: 700; }
+.wt-bar { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 6px; background: $color-rams-body; overflow: hidden; }
+.wt-bar-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; background: $color-rams-disp-ink; transform-origin: 0 50%; transform: scaleX(0); }
+.wt-bar-ticks { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.wt-bar-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: $color-rams-display; }
+.rz-portrait .wt-title { font-size: 20px; }
+.rz-portrait .wt-now { font-size: 46px; width: 210px; flex-basis: 210px; }
+.rz-w0 .wt-now { width: 150px; flex-basis: 150px; font-size: 32px; }
+.rz-w0 .wt-bar { left: 12px; right: 12px; bottom: 10px; }
+.rz-short .wt-now { font-size: 26px; width: 120px; flex-basis: 120px; }
+.rz-short .wt-chap { display: none; }
+.rz-short .wt-title { margin-top: 2px; font-size: $text-sm; }
+.rz-short .wt-time-row { margin-top: 2px; }
+.rz-short .wt-bar { left: 12px; right: 12px; bottom: 8px; }
+
+/* ---- buttons: on the body every button is a flat pill or disc. Base = pale key (dial colour, ink caption);
+   on / selected = dark key; pressed = ink (instant); disabled = pale key with legend-grey caption. */
+.wt-btn { position: relative; display: flex; align-items: center; justify-content: center; padding: 0 $space-1; text-align: center; overflow: hidden; border-radius: 24px; background: $color-rams-dial; color: $color-ink; font-size: $text-sm; font-weight: 700; cursor: pointer; }
+.wt-bl { width: 100%; text-align: center; }
+.wt-btn.is-on { background: $color-rams-key; color: $color-rams-on-key; font-weight: $weight-heavy; }
+.wt-btn.is-pressing { background: $color-ink; color: $color-on-ink; }
+.wt-btn.is-disabled { background: $color-rams-dial; color: $color-rams-legend; }
+.wt-btn.is-done { background: $color-ok; color: $color-on-fill; }
+
+/* ---- keys: two rows of legend + round keys. Flat discs, no rules: the gap between keys is the separation. */
+.wt-brow { height: 90px; flex: 0 0 90px; display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; overflow: hidden; }
+.wt-brow2 { height: 72px; flex: 0 0 72px; margin-top: 8px; }
+.wt-grp { flex: 0 0 auto; display: flex; flex-direction: column; overflow: hidden; }
+.wt-leg { height: 18px; flex: 0 0 18px; line-height: 16px; font-size: 12px; font-weight: 700; letter-spacing: $tracking; color: $color-rams-legend; }
+.wt-grp-keys { flex: 0 0 auto; display: flex; flex-direction: row; flex-wrap: nowrap; }
+.wt-btn.wt-key { width: 64px; height: 64px; flex: 0 0 64px; padding: 0; border-radius: 32px; background: $color-rams-key; color: $color-rams-on-key; font-size: $text-sm; font-weight: 700; }
+.wt-key + .wt-key { margin-left: 12px; }
+.wt-btn.wt-key-s { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 26px; background: $color-rams-dial; color: $color-ink; }
+.wt-key-s + .wt-key-s { margin-left: 8px; }
+.wt-btn.wt-key-y { background: $color-warn; color: $color-on-fill; }
+.wt-btn.wt-key-g { background: $color-ok; color: $color-on-fill; }
+.wt-btn.wt-key.is-on { background: $color-rams-orange; color: $color-on-fill; font-weight: $weight-heavy; }
+.wt-btn.wt-key.is-pressing { background: $color-ink; color: $color-on-ink; }
+.wt-btn.wt-key.is-disabled { background: $color-rams-dial; color: $color-rams-legend; }
+.wt-btn.wt-key.is-done { background: $color-ink; color: $color-on-ink; }
+/* previous / next video (up / down on Shorts): the largest keys, dark */
+.wt-btn.wt-key-v { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 36px; font-size: 17px; font-weight: $weight-heavy; }
+.wt-btn.wt-key-v.is-glyph { font-size: 28px; }
+.wt-g-play { display: none; }
+.wt-g-vid { width: 156px; flex-basis: 156px; }
+.wt-g-loop, .wt-g-save { width: 84px; flex-basis: 84px; }
+/* the smaller keys sit on the centre line of the video keys */
+.wt-g-play .wt-grp-keys, .wt-g-loop .wt-grp-keys, .wt-g-save .wt-grp-keys { margin-top: 4px; }
+.wt-g-loop .wt-leg, .wt-g-save .wt-leg, .wt-g-vid .wt-leg { text-align: center; }
+.wt-g-loop .wt-grp-keys, .wt-g-save .wt-grp-keys { justify-content: center; }
+.wt-g-rate { width: 232px; flex-basis: 232px; }
+.wt-g-vol { flex: 1 1 0px; margin-left: 16px; }
+.wt-g-vol .wt-grp-keys { display: block; }
+.wt-volcell { position: relative; height: 52px; overflow: hidden; cursor: pointer; }
+.wt-vol-rail { position: absolute; left: 18px; right: 18px; top: 23px; height: 6px; border-radius: 3px; background: $color-rams-dial; }
+.wt-vol-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; border-radius: 3px; background: $color-rams-key; }
+.wt-vol-knob { position: absolute; top: -15px; right: -18px; width: 36px; height: 36px; border-radius: 18px; background: $color-rams-key; }
+
+/* portrait: every group in one row */
+.rz-portrait .wt-brow { height: 90px; flex: 0 0 auto; }
+.rz-portrait .wt-brow2 { height: 90px; margin-top: 0; margin-left: 12px; flex: 1 1 0px; }
+.rz-portrait .wt-brow > .wt-grp + .wt-grp { margin-left: 12px; }
+.rz-portrait .wt-g-loop, .rz-portrait .wt-g-save { width: 80px; flex-basis: 80px; }
+.rz-portrait .wt-brow2 .wt-grp-keys { margin-top: 10px; }
+.rz-portrait .wt-g-vol { margin-left: 16px; }
+
+/* narrow / short: smaller keys, a play key, no legends on short */
+.rz-w0 .wt-g-play, .rz-short .wt-g-play { display: flex; width: 60px; flex-basis: 60px; }
+.wt-g-play .wt-leg { text-align: center; }
+.wt-g-play .wt-grp-keys { justify-content: center; }
+.rz-w0 .wt-brow { height: 78px; flex: 0 0 78px; }
+.rz-w0 .wt-brow2 { height: 62px; flex: 0 0 62px; margin: 6px 0 0; }
+.rz-w0 .wt-brow > .wt-grp + .wt-grp { margin-left: 0; }
+.rz-portrait.rz-w0 .wt-brow2 .wt-grp-keys { margin-top: 0; }
+.rz-w0 .wt-btn.wt-key { width: 52px; height: 52px; flex-basis: 52px; border-radius: 26px; }
+.rz-w0 .wt-key + .wt-key { margin-left: 8px; }
+.rz-w0 .wt-btn.wt-key-v { width: 60px; height: 60px; flex-basis: 60px; border-radius: 30px; font-size: $text-sm; }
+.rz-w0 .wt-btn.wt-key-v.is-glyph { font-size: 24px; }
+.rz-w0 .wt-g-vid { width: 128px; flex-basis: 128px; }
+.rz-w0 .wt-g-loop, .rz-w0 .wt-g-save { width: 60px; flex-basis: 60px; }
+.rz-w0 .wt-g-loop .wt-leg, .rz-w0 .wt-g-save .wt-leg { font-size: 11px; letter-spacing: 0; }
+.rz-w0 .wt-btn.wt-key-s { width: 44px; height: 44px; flex-basis: 44px; border-radius: 22px; }
+.rz-w0 .wt-key-s + .wt-key-s { margin-left: 6px; }
+.rz-w0 .wt-g-rate { width: 194px; flex-basis: 194px; }
+.rz-w0 .wt-g-vol { margin-left: 10px; }
+.rz-w0 .wt-volcell { height: 44px; }
+.rz-w0 .wt-vol-rail { top: 19px; }
+.rz-short .wt-leg { display: none; }
+.rz-short .wt-brow { height: 52px; flex: 0 0 52px; }
+.rz-short .wt-brow2 { height: 46px; flex: 0 0 46px; margin: 8px 0 0; }
+.rz-short .wt-btn.wt-key { width: 46px; height: 46px; flex-basis: 46px; border-radius: 23px; font-size: $text-xs; }
+.rz-short .wt-key + .wt-key { margin-left: 6px; }
+.rz-short .wt-g-play, .rz-short .wt-g-loop, .rz-short .wt-g-save { width: 46px; flex-basis: 46px; }
+.rz-short .wt-g-play .wt-grp-keys, .rz-short .wt-g-loop .wt-grp-keys, .rz-short .wt-g-save .wt-grp-keys { margin-top: 3px; }
+.rz-short .wt-btn.wt-key-v { width: 52px; height: 52px; flex-basis: 52px; border-radius: 26px; font-size: $text-xs; }
+.rz-short .wt-btn.wt-key-v.is-glyph { font-size: 20px; }
+.rz-short .wt-g-vid { width: 110px; flex-basis: 110px; }
+.rz-short .wt-btn.wt-key-s { width: 44px; height: 44px; flex-basis: 44px; border-radius: 22px; }
+.rz-short .wt-key-s + .wt-key-s { margin-left: 4px; }
+.rz-short .wt-g-rate { width: 188px; flex-basis: 188px; }
+.rz-short .wt-g-vol { margin-left: 8px; }
+.rz-short .wt-volcell { height: 46px; }
+.rz-short .wt-vol-rail { top: 20px; left: 14px; right: 14px; }
+.rz-short .wt-vol-knob { top: -11px; right: -14px; width: 28px; height: 28px; border-radius: 14px; }
+
+/* ---- dial: a pale disc with fine ticks, one orange index mark, the black hub is play / pause */
+.wt-dialwrap { position: relative; flex: 0 0 auto; }
+.wt-dial { position: relative; width: 264px; height: 264px; margin: 0 auto; }
+.wt-ring { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 2px solid $color-rams-key; border-radius: 50%; background: $color-rams-dial; overflow: hidden; }
+.wt-dial.is-jog .wt-ring { border-color: $color-rams-orange; }
+.wt-dial.is-disabled .wt-ring { border-style: dashed; }
+.wt-ticks { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.wt-tick { position: absolute; top: 6px; left: 50%; width: 2px; height: 8px; margin-left: -1px; background: $color-rams-legend; transform-origin: 50% 124px; }
+.wt-tick.is-major { height: 14px; background: $color-ink; }
+.wt-pointer { position: absolute; top: 0; left: 50%; width: 6px; height: 24px; margin-left: -3px; background: $color-rams-orange; }
+.wt-jog-label { position: absolute; top: 30px; left: 0; right: 0; text-align: center; }
+.wt-jog-read { width: 100%; font-size: 28px; font-weight: $weight-heavy; color: $color-ink; font-variant-numeric: tabular-nums; }
+.wt-jog-ratio { position: absolute; top: 194px; left: 0; right: 0; font-size: $text-xs; font-weight: 700; letter-spacing: $tracking; color: $color-rams-legend; text-align: center; }
+.wt-hub { position: absolute; top: 50%; left: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 56px; background: $color-rams-key; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.wt-hub.is-pressing { background: $color-rams-orange; }
+.wt-hub-icon { width: 0; height: 0; margin-left: 9px; border-style: solid; border-width: 19px 0 19px 31px; border-color: transparent transparent transparent $color-rams-on-key; }
+.wt.is-playing .wt-hub-icon { width: 10px; height: 38px; margin-left: 0; border-width: 0 10px 0 10px; border-color: $color-rams-on-key; }
+.wt-ad { position: absolute; top: 100px; left: 10px; right: 10px; height: 4em; padding: 0 12px; font-size: 14px; font-weight: 700; text-align: center; color: $color-on-fill; background: $color-warn; border-radius: 8px; -webkit-box-pack: center; }
+@media (orientation: landscape) and (max-height: 800px) {
+  .wt-dial { width: 208px; height: 208px; }
+  .wt-tick { transform-origin: 50% 96px; }
+  .wt-jog-label { top: 22px; }
+  .wt-jog-read { font-size: 24px; }
+  .wt-jog-ratio { top: 156px; }
+  .wt-ad { top: 76px; }
+  .wt-hub { width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 46px; }
+}
+.rz-portrait .wt-dial { width: 232px; height: 232px; }
+.rz-portrait .wt-tick { transform-origin: 50% 108px; }
+.rz-portrait .wt-jog-ratio { top: 172px; }
+.rz-portrait .wt-ad { top: 90px; }
+.rz-portrait .wt-hub { width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 48px; }
+
+/* ---- index: head row (pane switch, caption legend, tap-to-seek pill), tabs row (only with 2+ YouTube tabs),
+   the transcript panel, a reserved slot for "current line" / "back to where I was". No rules: the body shows
+   between the parts. */
+.wt-ihead { flex: 0 0 auto; height: 56px; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; }
+/* two-position switch: a pale track, the selected position is the dark key */
+.wt-seg { width: 192px; flex: 0 0 192px; height: 56px; display: flex; flex-direction: row; flex-wrap: nowrap; padding: 4px; border-radius: 28px; background: $color-rams-dial; }
+.wt-pane { width: 92px; flex: 0 0 92px; height: 48px; font-size: 17px; font-weight: $weight-heavy; }
+.wt-pane.is-empty:not(.is-on) { color: $color-rams-legend; }
+.wt-chip { flex: 1 1 0px; margin: 0 10px; font-size: $text-xs; font-weight: 700; color: $color-rams-legend; }
+.wt-lock { width: 172px; flex: 0 0 172px; height: 56px; margin-left: auto; border-radius: 28px; font-size: $text-sm; }
+.wt-lock .wt-bl { width: auto; flex: 0 1 auto; }
+/* on: dark key with an orange pilot light; locked: pale key, no light */
+.wt-lock.is-on:before { content: ''; width: 8px; height: 8px; flex: 0 0 8px; margin-right: 8px; border-radius: 4px; background: $color-rams-orange; }
+.wt-ihead2 { flex: 0 0 auto; height: 44px; margin-top: 10px; display: flex; flex-direction: row; flex-wrap: nowrap; }
+.wt-tabs-row { flex: 1 1 0px; display: flex; flex-direction: row; flex-wrap: nowrap; overflow: hidden; }
+.wt-tab-chip { flex: 0 1 auto; max-width: 220px; height: 44px; padding: 0 16px; border-radius: 22px; line-height: 44px; font-size: $text-sm; font-weight: 700; background: $color-rams-dial; color: $color-ink; cursor: pointer; }
+.wt-tab-chip + .wt-tab-chip { margin-left: 8px; }
+.wt-tab-chip.is-on { background: $color-rams-key; color: $color-rams-on-key; }
+.wt-tab-chip.is-pressing { background: $color-ink; color: $color-on-ink; }
+
+/* the panel: one pale rounded sheet, rows separated by hairlines of the body colour */
+.wt-txt-body { position: relative; flex: 1 1 0px; margin-top: 10px; overflow: hidden; border-radius: 10px; background: $color-rams-dial; }
+.wt-lines { position: absolute; top: 6px; right: 0; bottom: 6px; left: 0; }
+.wt-lines-inner { padding: 0 0 200px; }
+.wt-line { display: flex; flex-direction: row; flex-wrap: nowrap; padding: 12px 16px 12px 10px; border-left: 6px solid transparent; border-bottom: 1px solid $color-rams-body; font-size: 21px; line-height: 1.4; color: $color-text-dim; cursor: pointer; }
+.wt-lt { width: 68px; flex: 0 0 68px; margin-top: 6px; font-size: $text-xs; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wt-lx { flex: 1 1 0px; }
+/* current line: orange index mark, bold ink on a display-tint ground */
+.wt-line.is-cur { color: $color-ink; font-weight: 700; border-left-color: $color-rams-orange; background: $color-rams-display; }
+.wt-line.is-loop { border-left-color: $color-on-fill; background: $color-warn; color: $color-on-fill; }
+.wt-line.is-pressing { background: $color-rams-body; color: $color-ink; }
+.wt-line.is-picked { background: $color-rams-key; color: $color-rams-on-key; }
+.wt-line.is-loop .wt-lx:after { content: ' · 반복'; font-size: $text-xs; font-weight: $weight-heavy; }
+/* locked: rows do not answer a press */
+.wt-lines.is-locked .wt-line { cursor: default; }
+.wt-lines.is-locked .wt-line.is-pressing { background: transparent; color: $color-text-dim; }
+.wt-lines.is-locked .wt-line.is-cur.is-pressing { background: $color-rams-display; color: $color-ink; }
+.wt-lines.is-locked .wt-line.is-loop.is-pressing { background: $color-warn; color: $color-on-fill; }
+.wt-lines.is-disabled .wt-line { color: $color-text-faint; }
+.wt-lines.is-disabled .wt-line.is-cur { color: $color-text-dim; }
+.wt-chaps .wt-line { font-size: 20px; }
+.wt-chaps .wt-lt { width: 72px; flex-basis: 72px; font-size: $text-sm; margin-top: 4px; }
+
+.wt-cap { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: $space-3; text-align: center; background: $color-rams-dial; }
+.wt-cap-title { width: 100%; font-size: 22px; font-weight: $weight-heavy; color: $color-ink; }
+.wt-cap-body { max-width: 420px; max-height: 40%; margin-top: $space-1; font-size: $text-sm; line-height: 1.6; color: $color-text; }
+.wt-btn.wt-cap-act { margin-top: $space-3; width: 220px; height: 56px; flex: 0 0 auto; border-radius: 28px; background: $color-rams-key; color: $color-rams-on-key; }
+.wt-btn.wt-cap-act.is-pressing { background: $color-ink; color: $color-on-ink; }
+.wt-islot { flex: 0 0 auto; height: 52px; margin-top: 10px; display: flex; flex-direction: row; flex-wrap: nowrap; }
+.wt-islot > .wt-btn { flex: 1 1 0px; height: 52px; border-radius: 26px; }
+.wt-islot > .wt-btn + .wt-btn { margin-left: 10px; }
+.wt-undo { flex: 1.5 1 0px; }
+.wt-follow:not(.is-disabled) { background: $color-rams-key; color: $color-rams-on-key; }
+.wt-undo:not(.is-disabled) { background: $color-rams-orange; color: $color-on-fill; font-weight: $weight-heavy; }
+.wt-islot > .wt-btn.is-pressing { background: $color-ink; color: $color-on-ink; }
+.wt-toast { position: absolute; top: 10px; left: 10px; right: 10px; height: 44px; line-height: 44px; padding: 0 $space-3; border-radius: 22px; font-size: $text-sm; font-weight: 700; text-align: center; color: $color-rams-on-key; background: $color-rams-key; opacity: 0; pointer-events: none; }
+.wt-toast.is-on { opacity: 1; }
+
+/* the link to the Mac is down: the keys are dimmed like disabled ones (a tap says why) */
+.rz-linkdown .wt-btn.wt-key, .rz-linkdown .wt-btn.wt-key.is-on, .rz-linkdown .wt-undo:not(.is-disabled), .rz-linkdown .wt-btn.wt-cap-act { background: $color-rams-dial; color: $color-rams-legend; }
+.rz-linkdown .wt-hub { background: $color-rams-legend; }
+
+/* narrow / short: no caption legend, smaller switch and pills */
+.rz-w0 .wt-chip, .rz-short .wt-chip { display: none; }
+.rz-w0 .wt-seg, .rz-short .wt-seg { width: 152px; flex-basis: 152px; }
+.rz-w0 .wt-pane, .rz-short .wt-pane { width: 72px; flex-basis: 72px; font-size: $text-sm; }
+.rz-w0 .wt-lock { width: 156px; flex-basis: 156px; font-size: $text-xs; }
+.rz-w0 .wt-line { font-size: 18px; padding: 10px 12px 10px 8px; }
+.rz-w0 .wt-lt { width: 56px; flex-basis: 56px; margin-top: 4px; }
+.rz-short .wt-ihead { height: 48px; }
+.rz-short .wt-seg { height: 48px; padding: 2px; border-radius: 24px; }
+.rz-short .wt-pane { height: 44px; border-radius: 22px; }
+.rz-short .wt-lock { width: 156px; flex-basis: 156px; height: 48px; font-size: $text-xs; }
+.rz-short .wt-ihead2, .rz-short .wt-txt-body, .rz-short .wt-islot { margin-top: 8px; }
+.rz-short .wt-islot { height: 48px; }
+.rz-short .wt-islot > .wt-btn { height: 48px; border-radius: 24px; font-size: $text-xs; }
+.rz-short .wt-line { font-size: 17px; padding: 8px 12px 8px 8px; }
+.rz-short .wt-lt { width: 52px; flex-basis: 52px; margin-top: 3px; }

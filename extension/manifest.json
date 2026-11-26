@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Resurrection Watch",
+  "version": "0.3.4",
+  "description": "맥의 Chrome에서 재생하는 유튜브를 Resurrection 태블릿 화면으로 조작하게 해 주는 Chrome 확장 프로그램입니다. 이 맥 안의 Resurrection에만 연결합니다.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3Or/F0VjXdVo3dHFcw41PMA+gy1QpOoHz6HCzWVktNKz13BUE0V5YrTPiiylOViHyv4GRPpFk78B3iE5l1gAiSw7DuiDvJ3bM6XAsVHOydT5G5qk0qxqKtCHZgD7WQXyL2yYDEl6ApOjoHkt5qU5KyA/xo4G5CQ/YhEQi98upXOrvvLM7jtlbV5oUkzTQxcHDZ4+CH+zEpmr6531C2X1PUs8HCq3y50KfjPYa1uzEiDSSIQ65uOeVKSq4jUh2hkz9f+rhRcqFhFHFV2oX+sj3ZOsdzPyJ58ZLhaWTTnNLqbb24t1ZgndwGezPDuSlS7I19//xaoBY+OMC+CA/kcOpQIDAQAB",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "permissions": ["storage", "alarms", "scripting"],
+  "host_permissions": ["https://www.youtube.com/*", "http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Resurrection Watch",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["lib/captions.js", "lib/agent.js", "page.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start",
+      "world": "ISOLATED"
+    }
+  ],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}

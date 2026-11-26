@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES5",
+    "module": "ES2015",
+    "moduleResolution": "Bundler",
+    "lib": ["ES5", "DOM"],
+    "types": [],
+    "rootDir": "src",
+    "outDir": "dist/.client-tsc",
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": false,
+    "importHelpers": false,
+    "downlevelIteration": false,
+    "newLine": "lf"
+  },
+  "include": ["src/client/**/*.ts", "src/client/**/*.json", "src/shared/**/*.ts"]
+}

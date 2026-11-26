@@ -1,0 +1,14 @@
+/* Clock face `pendulum` (docs/DESIGN.md). Flat ink rods from a thick ink rail, square bobs (ink, every other one
+   the accent). Each rod swings with a CSS animation of transform only (2D rotate about the pivot on the rail);
+   all sizes and positions are whole pixels set from the cell box in JS. Two identical keyframe sets (-a / -b) let
+   JS restart the animation each minute without a reflow. All selectors are prefixed .cf-pendulum-. */
+.cf-pendulum-time { position: absolute; text-align: center; font-weight: $weight-heavy; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: $color-ink; }
+.cf-pendulum-ampm { position: absolute; font-weight: $weight-heavy; letter-spacing: $tracking; color: $color-text-dim; }
+.cf-pendulum-rail { position: absolute; background: $color-ink; z-index: 2; }
+.cf-pendulum-rod { position: absolute; background: $color-ink; transform-origin: 50% 0%; will-change: transform; -webkit-animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); -webkit-animation-iteration-count: infinite; animation-iteration-count: infinite; -webkit-animation-direction: alternate; animation-direction: alternate; -webkit-animation-fill-mode: both; animation-fill-mode: both; }
+.cf-pendulum-bob { position: absolute; background: $color-ink; }
+.cf-pendulum-bob.is-alt { background: $color-accent; }
+@-webkit-keyframes cf-pendulum-a { from { -webkit-transform: rotate(20deg); } to { -webkit-transform: rotate(-20deg); } }
+@keyframes cf-pendulum-a { from { transform: rotate(20deg); } to { transform: rotate(-20deg); } }
+@-webkit-keyframes cf-pendulum-b { from { -webkit-transform: rotate(20deg); } to { -webkit-transform: rotate(-20deg); } }
+@keyframes cf-pendulum-b { from { transform: rotate(20deg); } to { transform: rotate(-20deg); } }

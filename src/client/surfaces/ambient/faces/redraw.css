@@ -1,0 +1,15 @@
+/* Clock face `redraw` (docs/DESIGN.md). Flat ink squares on the sheet, DK, a segmented magenta worm (head larger than a tile, 4 body segments, one eye) that
+   never stops; ghost = the faint old numeral. Sizes and positions are inline, whole pixels (redraw.ts). */
+.cf-redraw-wall { position: absolute; }
+.cf-redraw-tile { position: absolute; background: $color-rd-tile; opacity: 0; -webkit-transition: opacity 0.2s linear; transition: opacity 0.2s linear; }
+.cf-redraw-tile.is-ink { opacity: 1; }
+.cf-redraw-tile.is-ghost { opacity: 0.2; }
+.cf-redraw-tile.is-fixed { opacity: 1; }
+.cf-redraw-worm { position: absolute; left: 0; top: 0; background: $color-rd-body-a; will-change: transform; }
+.cf-redraw-worm.is-b { background: $color-rd-body-b; }
+.cf-redraw-worm.is-head { background: $color-rd-brush; }
+.cf-redraw-eye { position: absolute; left: 0; top: 0; background: $color-rd-eye; will-change: transform; }
+.cf-redraw-pupil { position: absolute; background: $color-rd-tile; }
+.cf-redraw-track { position: absolute; background: $color-rd-rule; }
+.cf-redraw-tick { position: absolute; background: $color-rd-rule; }
+.cf-redraw-mark { position: absolute; left: 0; top: 0; background: $color-rd-brush; will-change: transform; }

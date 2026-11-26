@@ -1,0 +1,153 @@
+/* Core shell. `$token` values come from tokens.json / theme-*.json at build time.
+   Visual language (docs/DESIGN.md): ONE ruled frame; every region is a square cell outlined by
+   one thick rule ($rule); neighbours share a rule (border on one side only). Meaning is a flat
+   colour fill with black text. No radius, shadow, gradient, blur, translucency.
+   Allowed: flexbox, transform, opacity (dimmer only). Not: grid, var(), vh, env(). */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: $color-bg;
+  color: $color-text;
+  font-family: $font-sans;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
+
+.rz-root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: $color-bg; }
+/* the frame: a thick ink rule with a small ground-coloured margin around it */
+.rz-frame {
+  position: absolute; top: 10px; right: 10px; bottom: 10px; left: 10px;
+  display: flex; flex-direction: column;
+  border: $rule solid $color-ink;
+  background: $color-bg;
+  overflow: hidden;
+}
+.rz-short .rz-frame { top: 4px; right: 4px; bottom: 4px; left: 4px; }
+
+/* ---- keyboard / switch access: visible focus, inset so no ancestor clips it */
+[role=button]:focus { outline: $rule dashed $color-focus; outline-offset: -6px; }
+
+/* ---- masthead: wordmark | nav | utility. Cells touch; each cell draws its LEFT rule only
+   (the first one has none), the bar draws the bottom rule. Fixed height per bucket. */
+.rz-mast { flex: 0 0 auto; height: 72px; display: flex; flex-direction: row; flex-wrap: nowrap; border-bottom: $rule solid $color-ink; }
+.rz-portrait .rz-mast { height: 64px; }
+.rz-short .rz-mast { height: 52px; }
+
+.rz-brand { width: 150px; flex: 0 0 150px; display: flex; flex-direction: column; justify-content: center; padding: 0 $space-2; overflow: hidden; }
+.rz-brand-mark { font-size: 30px; font-weight: $weight-heavy; letter-spacing: $tracking; color: $color-ink; }
+.rz-brand-host { font-size: $text-xs; font-weight: 700; color: $color-text-dim; }
+.rz-brand { background: $color-bg; cursor: pointer; }
+.rz-brand.is-pressing, .rz-brand.is-active { background: $color-ink; }
+.rz-brand.is-pressing .rz-brand-mark, .rz-brand.is-active .rz-brand-mark { color: $color-on-ink; }
+.rz-brand.is-pressing .rz-brand-host, .rz-brand.is-active .rz-brand-host { color: $color-on-ink; }
+.rz-portrait .rz-brand, .rz-w0 .rz-brand { width: 72px; flex-basis: 72px; padding: 0 $space-1; align-items: center; }
+.rz-w0 .rz-brand-host, .rz-short .rz-brand-host { display: none; }
+.rz-portrait .rz-brand-mark { font-size: 26px; }
+
+.rz-nav { flex: 1 1 0px; width: 100px; display: flex; flex-direction: row; flex-wrap: nowrap; border-left: $rule solid $color-ink; overflow: hidden; }
+.rz-navcell {
+  position: relative; flex: 1 1 0px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 0 $space-1; overflow: hidden;
+  background: $color-bg; color: $color-ink; cursor: pointer;
+}
+.rz-navcell + .rz-navcell { border-left: $rule solid $color-ink; }
+.rz-nav-label { max-width: 100%; font-size: 17px; font-weight: $weight-heavy; letter-spacing: $tracking; }
+.rz-nav-ko { max-width: 100%; font-size: $text-xs; font-weight: 700; }
+.rz-portrait .rz-nav-label { font-size: 15px; letter-spacing: 0.02em; }
+.rz-w0 .rz-nav-label { font-size: 13px; letter-spacing: 0; }
+.rz-short .rz-nav-ko { display: none; }
+.rz-navcell.is-pressing { background: $color-ink; color: $color-on-ink; }
+.rz-navcell.is-active { background: $color-ink; color: $color-on-ink; }
+.rz-badge { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; line-height: 20px; text-align: center; border: 2px solid $color-ink; background: $color-warn; color: $color-on-fill; font-size: $text-xs; font-weight: $weight-heavy; }
+.rz-badge.is-urgent { background: $color-urgent; }
+.rz-portrait .rz-badge, .rz-short .rz-badge, .rz-w0 .rz-badge { width: 22px; height: 22px; line-height: 16px; top: 2px; right: 2px; font-size: 12px; }
+
+.rz-util { flex: 0 0 auto; display: flex; flex-direction: row; flex-wrap: nowrap; }
+.rz-clock { width: 104px; flex: 0 0 104px; display: flex; align-items: center; justify-content: center; border-left: $rule solid $color-ink; }
+.rz-clock-text { font-size: 28px; font-weight: $weight-heavy; letter-spacing: -1px; font-variant-numeric: tabular-nums; color: $color-ink; width: 100%; text-align: center; }
+.rz-ucell {
+  width: 84px; flex: 0 0 84px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  border-left: $rule solid $color-ink; padding: 0 4px; overflow: hidden;
+  background: $color-bg; color: $color-ink; font-weight: $weight-heavy; cursor: pointer;
+}
+.rz-ucell.is-pressing, .rz-set.is-active { background: $color-ink; color: $color-on-ink; }
+.rz-ulabel, .rz-conn-label { max-width: 100%; font-size: $text-sm; text-align: center; letter-spacing: 0; }
+.rz-set-glyph { font-size: 26px; text-align: center; line-height: 1; }
+.rz-conn-row { height: 18px; display: flex; align-items: center; justify-content: center; }
+.rz-conn-dot { display: block; width: 14px; height: 14px; border: $rule solid $color-ink; background: $color-bg; }
+.rz-conn-dot.is-online { background: $color-ok; }
+.rz-conn-dot.is-connecting { background: $color-warn; }
+.rz-conn-dot.is-offline { background: $color-urgent; }
+/* hold-to-reload: functional cue only */
+.rz-conn.is-holding .rz-conn-dot { transform: scale(1.4); transition: transform 1200ms linear; }
+.rz-portrait .rz-clock { width: 92px; flex-basis: 92px; }
+.rz-portrait .rz-clock-text { font-size: 24px; }
+.rz-portrait .rz-ucell { width: 72px; flex-basis: 72px; }
+.rz-w0 .rz-clock { width: 64px; flex-basis: 64px; }
+.rz-w0 .rz-clock-text { font-size: 18px; }
+.rz-w0 .rz-ucell { width: 60px; flex-basis: 60px; }
+.rz-w0 .rz-ulabel, .rz-w0 .rz-conn-label, .rz-short .rz-ulabel { font-size: $text-xs; }
+
+/* ---- attention bar: one full-width flat cell under the masthead. Fixed height, so its
+   appearance only shrinks the surface area (hero/index), never moves the control band. */
+.rz-alert {
+  flex: 0 0 auto; height: 56px; display: flex; flex-direction: row; align-items: center;
+  padding: 0 $space-3; background: $color-warn; color: $color-on-fill;
+  border-bottom: $rule solid $color-ink; cursor: pointer; overflow: hidden;
+}
+.rz-alert.is-urgent { background: $color-urgent; }
+.rz-alert.is-pressing { background: $color-ink; color: $color-on-ink; }
+.rz-alert-text { flex: 1 1 0px; }
+.rz-alert-title { font-size: $text-lg; font-weight: $weight-heavy; }
+.rz-alert-more { flex: 0 0 auto; max-width: 40%; margin-left: $space-2; font-size: $text-md; font-weight: $weight-heavy; }
+.rz-short .rz-alert { height: 44px; }
+.rz-short .rz-alert-title { font-size: $text-md; }
+
+/* ---- main */
+.rz-main { position: relative; flex: 1 1 0px; overflow: hidden; }
+.rz-surface { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+/* stale data: dashed rule + the bar below, not a fade */
+.rz-main.is-stale .rz-surface { outline: $rule dashed $color-ink; outline-offset: -$rule; }
+.rz-surface-error { padding: $space-4; font-size: $text-md; }
+
+.rz-stale {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+  display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center;
+  padding: 0 $space-2;
+  background: $color-warn; color: $color-on-fill;
+  border-top: $rule solid $color-ink;
+  font-size: $text-sm; font-weight: $weight-heavy; text-align: center;
+}
+.rz-stale-main { flex: 0 0 auto; }
+.rz-stale-hint { flex: 1 1 0px; margin-left: $space-2; text-align: left; }
+.rz-w0 .rz-stale-hint { display: none; }
+
+/* ---- dimmer (burn-in): instant, no fade */
+.rz-dimmer {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background: $color-scrim;
+  opacity: 0;
+  visibility: hidden;
+}
+.rz-dimmer.is-on { opacity: $dim-opacity; visibility: visible; }
+.rz-dimmer.is-night { opacity: $dim-opacity-night; }
+
+/* narrowest bucket (<= 599 px): drop the clock (it lives on Ambient, which the wordmark opens) so the nav keeps >= 44 px per cell */
+.rz-w0 .rz-clock { display: none; }
+.rz-w0 .rz-brand { width: 56px; flex-basis: 56px; padding: 0; }
+.rz-w0 .rz-nav-ko { display: none; }
+.rz-w0 .rz-nav-label { font-size: 12px; }
+.rz-w0 .rz-ucell { width: 56px; flex-basis: 56px; }
+.rz-w0 .rz-ulabel, .rz-w0 .rz-conn-label { font-size: 11px; }
+
+/* shell notice (CoreApi.notify): bottom strip inside the frame, never interactive */
+.rz-note { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; line-height: 52px; padding: 0 $space-3; z-index: 50; display: none; background: $color-ink; color: $color-on-ink; font-size: $text-md; font-weight: 700; text-align: center; pointer-events: none; box-sizing: border-box; }
+.rz-note.is-on { display: block; }
+.rz-note.is-error { background: $color-urgent; color: $color-on-fill; }

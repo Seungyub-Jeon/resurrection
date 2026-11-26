@@ -1,0 +1,25 @@
+/* Clock face `grid` (docs/DESIGN.md). A lattice of 60 ruled square cells (thick ink rules, ground fill) = the
+   seconds of the minute; each elapsed second is an inset flat ink block, the newest the accent. HH and MM sit in
+   ruled cells. Motion is opacity/transform only: the new block pops in (scale .3 -> 1, 250 ms), the finished row
+   pulses solid, and the minute wipe is a staggered opacity fade (delays set from JS). Geometry in whole pixels.
+   All selectors are prefixed .cf-grid-. */
+.cf-grid-num { position: absolute; box-sizing: border-box; border: $rule solid $color-ink; background: $color-bg; overflow: hidden; }
+.cf-grid-numtext { text-align: center; text-overflow: clip; font-weight: $weight-heavy; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: $color-ink; }
+.cf-grid-ampm { position: absolute; font-weight: $weight-heavy; letter-spacing: $tracking; color: $color-text-dim; }
+.cf-grid-lattice { position: absolute; background: $color-ink; }
+.cf-grid-cell { position: absolute; background: $color-bg; overflow: hidden; }
+.cf-grid-fill { position: absolute; background: $color-ink; opacity: 0; transition: opacity 120ms linear; }
+.cf-grid-fill.is-on { opacity: 1; transition: none; }
+.cf-grid-fill.is-new { opacity: 1; transition: none; background: $color-accent; -webkit-animation: cf-grid-pop 250ms ease-out both; animation: cf-grid-pop 250ms ease-out both; }
+.cf-grid-fill.is-fade-new { background: $color-accent; -webkit-animation: cf-grid-pop 250ms ease-out both; animation: cf-grid-pop 250ms ease-out both; }
+.cf-grid-fill.is-new.is-still { -webkit-animation: none; animation: none; }
+.cf-grid-row { position: absolute; background: $color-ink; opacity: 0; }
+.cf-grid-row.is-pulse { -webkit-animation: cf-grid-pulse 700ms linear both; animation: cf-grid-pulse 700ms linear both; }
+.cf-grid-strip { position: absolute; }
+.cf-grid-sc { position: absolute; top: 0; background: $color-bg; outline: 1px solid $color-text-faint; outline-offset: -1px; }
+.cf-grid-sc.is-on { background: $color-ink; }
+.cf-grid-sc.is-now { background: $color-accent; }
+@-webkit-keyframes cf-grid-pop { from { -webkit-transform: scale(0.3); } to { -webkit-transform: scale(1); } }
+@keyframes cf-grid-pop { from { transform: scale(0.3); } to { transform: scale(1); } }
+@-webkit-keyframes cf-grid-pulse { 0% { opacity: 0; } 25% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cf-grid-pulse { 0% { opacity: 0; } 25% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }

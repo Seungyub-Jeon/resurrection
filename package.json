@@ -1,0 +1,42 @@
+{
+  "name": "resurrection",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Turns an old tablet's built-in browser into a dedicated touch surface served from your Mac.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:host": "node scripts/build.mjs --host",
+    "build:client": "node scripts/build.mjs --client",
+    "check:es5": "node scripts/check-es5.mjs",
+    "check:layout": "node scripts/check-layout.mjs",
+    "check:contrast": "node scripts/contrast.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.client.json --noEmit",
+    "test": "node scripts/build.mjs --host && node --test \"dist/test/**/*.test.js\" \"test/**/*.test.mjs\"",
+    "start": "node dist/src/host/main.js",
+    "dev": "node scripts/dev.mjs",
+    "pair": "node dist/src/host/cli.js pair",
+    "devices": "node dist/src/host/cli.js devices",
+    "revoke": "node dist/src/host/cli.js revoke",
+    "status": "node dist/src/host/cli.js status",
+    "doctor": "node dist/src/host/doctor.js",
+    "hooks": "node dist/src/host/hooks.js",
+    "autostart": "node dist/src/host/autostart.js",
+    "export:public": "node scripts/export-public.mjs"
+  },
+  "dependencies": {
+    "uqr": "0.1.2",
+    "ws": "8.21.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.18.1",
+    "acorn": "^8.15.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

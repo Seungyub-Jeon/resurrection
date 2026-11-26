@@ -1,0 +1,6 @@
+{
+  "name": "resurrection-watch-extension",
+  "private": true,
+  "type": "commonjs",
+  "description": "Marker so Node treats these plain scripts as CommonJS (tests load lib/*.js). The browser ignores this file."
+}

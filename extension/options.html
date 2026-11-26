@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resurrection Watch 연결</title>
+<style>
+  :root { color-scheme: light dark; --line: #8885; --muted: #8889; --accent: #2563eb; --ok: #15803d; --wait: #b7791f; --bad: #c2410c; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #3b82f6; --ok: #4ade80; --wait: #f2b600; --bad: #fb923c; } }
+  body { font: 15px/1.55 -apple-system, "Helvetica Neue", "Apple SD Gothic Neo", sans-serif; max-width: 560px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  h1 img { width: 28px; height: 28px; }
+  p.sub { margin: 0 0 20px; color: var(--muted); }
+  h2 { font-size: 15px; margin: 28px 0 8px; }
+  .card { padding: 16px 18px; border-radius: 12px; border: 1px solid var(--line); }
+  .state { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }
+  .dot { flex: none; width: 12px; height: 12px; border-radius: 6px; background: var(--bad); }
+  .dot.connected { background: var(--ok); } .dot.pending, .dot.connecting { background: var(--wait); }
+  .detail { margin-top: 6px; color: var(--muted); }
+  .detail:empty { display: none; }
+  .code { font: 700 44px/1.1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .25em; margin: 10px 0 4px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input[type=text], input[type=number] { box-sizing: border-box; padding: 8px 10px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
+  input[type=number] { width: 110px; }
+  input[type=text] { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .msg { margin-top: 8px; min-height: 1.4em; font-size: 14px; }
+  .msg.bad { color: var(--bad); }
+  ul { margin: 10px 0 0; padding-left: 20px; }
+  ul:empty { display: none; }
+  label.check { display: flex; gap: 8px; align-items: center; }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; color: var(--muted); }
+  details > :not(summary) { margin-top: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <h1><img src="icons/icon-48.png" alt="">Resurrection Watch</h1>
+  <p class="sub">이 Chrome에서 재생하는 유튜브를 맥의 Resurrection에 연결하는 Chrome 확장 프로그램입니다.</p>
+
+  <div class="card" aria-live="polite">
+    <div class="state"><span id="dot" class="dot"></span><span id="state">확인 중…</span></div>
+    <div id="pending" hidden>
+      <div class="code" id="code"></div>
+      <div class="detail">맥 관리 화면에 <b>같은 숫자</b>가 보이면 <b>허용</b>을 누르세요.</div>
+      <div class="detail">맥 관리 화면이 저절로 열립니다. 안 열리면:</div>
+      <div class="row" style="margin-top:8px"><button id="console" type="button">맥 관리 화면 열기</button></div>
+    </div>
+    <div id="detail" class="detail"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="action" type="button" hidden></button>
+    </div>
+    <ul id="tabs"></ul>
+  </div>
+
+  <section id="connect">
+    <h2>연결 요청</h2>
+    <div class="row">
+      <button id="link" class="primary" type="button">연결 요청</button>
+    </div>
+    <div class="hint">누르면 맥 화면에 맥 관리 화면이 열리고 허용 버튼이 나타납니다.</div>
+
+    <details id="more">
+      <summary>연결 코드로 연결 · 주소 끝 숫자 바꾸기</summary>
+      <div class="row">
+        <input id="paste" type="text" autocomplete="off" spellcheck="false" placeholder="rzx1:8787:…" aria-label="연결 코드">
+        <button id="apply" type="button">연결</button>
+      </div>
+      <div class="hint">허용 버튼 대신: 맥 관리 화면의 "Chrome 확장 프로그램" 칸에서 <b>연결 코드 복사</b>를 누르고 여기에 붙여 넣습니다.</div>
+      <div class="row">
+        <label for="port">주소 끝 숫자</label>
+        <input id="port" type="number" min="1" max="65535" value="8787" inputmode="numeric">
+      </div>
+      <div class="hint">맥의 Resurrection을 8787이 아닌 숫자로 켰을 때만 바꿉니다. 바꾼 뒤 <b>연결 요청</b>을 누르세요.</div>
+    </details>
+  </section>
+  <div id="msg" class="msg"></div>
+
+  <section id="linked" hidden>
+    <div class="row">
+      <button id="forget" type="button">연결 끊기</button>
+    </div>
+    <div class="hint">이 Chrome의 연결 정보를 지웁니다. 다시 쓰려면 연결 요청을 다시 해야 합니다.</div>
+  </section>
+
+  <details id="advanced">
+    <summary>그 밖의 설정</summary>
+    <label class="check"><input id="enabled" type="checkbox" checked> 연결 사용 (끄면 잠시 연결하지 않습니다)</label>
+    <div class="hint">연결 정보는 이 Chrome 확장 프로그램 안에만 저장되고 유튜브 페이지에는 전달되지 않습니다. <span id="version"></span></div>
+  </details>
+
+  <script src="lib/view.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

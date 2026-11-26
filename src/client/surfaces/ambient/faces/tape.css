@@ -1,0 +1,21 @@
+/* Clock face `tape` (docs/DESIGN.md). Three ruled bands of numbered tick cells gliding left under a fixed index
+   line; an ink "lens" block on the line states the current value; ruled caps frame the tape. The strips glide with a
+   linear CSS animation of transform only (one cell per band period; -a / -b are identical keyframes so JS can
+   restart without a reflow). Geometry in whole pixels from JS. All selectors are prefixed .cf-tape-. */
+.cf-tape-band { position: absolute; overflow: hidden; background: $color-bg; }
+.cf-tape-rule { position: absolute; background: $color-ink; z-index: 3; }
+.cf-tape-strip { position: absolute; will-change: transform; -webkit-animation-timing-function: linear; animation-timing-function: linear; -webkit-animation-iteration-count: 1; animation-iteration-count: 1; -webkit-animation-fill-mode: both; animation-fill-mode: both; }
+.cf-tape-cell { position: absolute; top: 0; box-sizing: border-box; text-align: center; text-overflow: clip; font-weight: $weight-heavy; font-variant-numeric: tabular-nums; color: $color-text-dim; border-left: 2px solid $color-text-faint; }
+.cf-tape-lens { position: absolute; overflow: hidden; background: $color-ink; z-index: 1; }
+.cf-tape-lenstext { text-align: center; text-overflow: clip; font-weight: $weight-heavy; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: $color-on-ink; }
+/* pointer marks removed: the inverted lens already marks the index line and the marks clumped between bands */
+.cf-tape-pt { display: none; }
+.cf-tape-cap { position: absolute; top: 0; z-index: 2; background: $color-bg; box-sizing: border-box; overflow: hidden; }
+.cf-tape-capl { border-right: $rule solid $color-ink; }
+.cf-tape-capr { border-left: $rule solid $color-ink; }
+.cf-tape-chiplabel { text-align: center; font-weight: $weight-heavy; letter-spacing: $tracking; color: $color-ink; }
+.cf-tape-scale { text-align: center; font-weight: $weight-heavy; font-variant-numeric: tabular-nums; color: $color-text-faint; }
+@-webkit-keyframes cf-tape-a { from { -webkit-transform: translateX(0); } to { -webkit-transform: translateX(-100%); } }
+@keyframes cf-tape-a { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@-webkit-keyframes cf-tape-b { from { -webkit-transform: translateX(0); } to { -webkit-transform: translateX(-100%); } }
+@keyframes cf-tape-b { from { transform: translateX(0); } to { transform: translateX(-100%); } }

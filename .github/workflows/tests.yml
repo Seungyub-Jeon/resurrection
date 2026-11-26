@@ -1,0 +1,46 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+# A newer push to the same branch or pull request cancels the run still going.
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Environment (for diagnosing runner-only failures)
+        run: |
+          node --version
+          which -a openssl || true
+          openssl version || true
+          curl --version | head -n 1
+          echo "tty of this shell: $(ps -o tty= -p $$)"
+          echo "tty of each ancestor (the hook bridge walks up to the first one that has a terminal):"
+          p=$$; i=0
+          while [ "$p" -gt 1 ] && [ "$i" -lt 8 ]; do ps -o pid=,ppid=,tty=,comm= -p "$p" || break; p=$(ps -o ppid= -p "$p" | tr -d ' '); i=$((i + 1)); done
+      - run: npm run typecheck
+      - run: npm test
+      # Only when the tests failed: how the bridge behaves on this runner, with its reasons on stderr.
+      - name: Bridge diagnostics
+        if: failure()
+        run: |
+          home=$(mktemp -d); printf '%s' aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa > "$home/local-secret"
+          echo '{"session_id":"diag"}' | RESURRECTION_HOME="$home" RESURRECTION_PORT=1 RESURRECTION_HOOK_DEBUG=1 sh -x bridge/resurrection-hook claude Stop 2>&1 | tail -n 60 || true
+      # Bundles the tablet client and runs check:es5 (the ES5 syntax and API guard).
+      - run: npm run build
+      - run: node scripts/export-public.mjs --check

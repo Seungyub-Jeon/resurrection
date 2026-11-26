@@ -1,0 +1,186 @@
+/* Agents: HERO + INDEX + CONTROL BAND, one ruled grid (docs/DESIGN.md).
+   Every box has a fixed size per width bucket; text only lives in rz-1line / rz-2line / rz-scroll.
+   Landscape: hero over band on the left, index on the right. Portrait: hero, index, band stacked.
+   Shared rules: a cell draws only its left/top rule (siblings via `+`), containers draw the rest. */
+.ag { position: absolute; top: 0; right: 0; bottom: 0; left: 0; color: $color-text; background: $color-bg; overflow: hidden; }
+
+/* ---- geometry (band height BH = rule + row + rule + row) */
+.ag-hero { position: absolute; top: 0; left: 0; width: 58%; bottom: 150px; display: flex; flex-direction: column; padding: 20px $space-3 $space-2 $space-3; overflow: hidden; background: $color-bg; color: $color-ink; }
+.ag-band { position: absolute; left: 0; bottom: 0; width: 58%; height: 150px; display: flex; flex-direction: column; border-top: $rule solid $color-ink; background: $color-bg; overflow: hidden; }
+.ag-index { position: absolute; top: 0; right: 0; bottom: 0; left: 58%; display: flex; flex-direction: column; border-left: $rule solid $color-ink; overflow: hidden; }
+
+.rz-w0 .ag-hero, .rz-w1.rz-landscape .ag-hero, .rz-short .ag-hero { bottom: 150px; }
+.rz-w1.rz-landscape .ag-hero, .rz-w1.rz-landscape .ag-band, .rz-short .ag-hero, .rz-short .ag-band { width: 50%; }
+.rz-w1.rz-landscape .ag-index, .rz-short .ag-index { left: 50%; }
+.rz-short .ag-hero { bottom: 102px; padding: $space-1 $space-2; }
+.rz-short .ag-band { height: 102px; }
+
+.rz-portrait .ag-hero { width: auto; right: 0; bottom: auto; height: 28%; }
+.rz-portrait .ag-band { width: auto; right: 0; }
+.rz-portrait .ag-index { top: 28%; left: 0; bottom: 150px; border-left: 0; border-top: $rule solid $color-ink; }
+.rz-portrait.rz-w0 .ag-hero { height: 38%; }
+.rz-portrait.rz-w0 .ag-index { top: 38%; bottom: 126px; }
+.rz-portrait.rz-w0 .ag-band { height: 126px; }
+
+/* ---- hero */
+.ag-hero.is-working { background: $color-accent; color: $color-on-fill; }
+.ag-hero.is-done { background: $color-ok; color: $color-on-fill; }
+.ag-hero.is-error, .ag-hero.is-wait-permission { background: $color-urgent; color: $color-on-fill; }
+.ag-hero.is-wait-input { background: $color-warn; color: $color-on-fill; }
+/* strict vertical rhythm: 20 pad / label / 8 / headline / 8 / state / 12 / body; all left edges aligned */
+.ag-hlabelrow { flex: 0 0 auto; }
+.ag-hlabel { width: 100%; font-size: 14px; font-weight: $weight-heavy; letter-spacing: $tracking; }
+.ag-hero.has-step .ag-hlabel { width: auto; margin-right: 144px; }
+.ag-step {
+  position: absolute; top: 2px; right: $space-3; width: 128px; height: 44px; display: flex; align-items: center; justify-content: center;
+  background: $color-bg; color: $color-ink; border: $rule solid $color-ink; font-size: $text-sm; font-weight: $weight-heavy; cursor: pointer;
+}
+.ag-steptext { width: 100%; text-align: center; }
+.ag-step.is-pressing { background: $color-ink; color: $color-on-ink; }
+.ag-hhead { flex: 0 0 auto; margin-top: 8px; font-size: 36px; font-weight: $weight-heavy; letter-spacing: -0.5px; }
+.ag-hstate { flex: 0 0 auto; margin-top: 8px; font-size: 18px; font-weight: $weight-heavy; }
+.ag-hbody { flex: 1 1 0px; margin-top: 12px; font-size: $text-md; line-height: 1.5; white-space: pre-line; }
+.ag-hcode { flex: 1 1 0px; margin-top: 12px; background: $color-bg; color: $color-text; border: $rule solid $color-ink; }
+.ag-hnote { flex: 0 0 auto; margin-top: 8px; font-size: $text-sm; font-weight: $weight-heavy; }
+/* one dim line under the state: "보낸 사진 1장 · 10:42"; on a flat fill it keeps the fill's black text */
+.ag-hphoto { flex: 0 0 auto; margin-top: 6px; font-size: $text-sm; font-weight: 700; color: $color-text-dim; }
+.ag-hero.is-working .ag-hphoto, .ag-hero.is-done .ag-hphoto, .ag-hero.is-error .ag-hphoto, .ag-hero.is-wait-input .ag-hphoto, .ag-hero.is-wait-permission .ag-hphoto { color: $color-on-fill; }
+.ag-ckey { margin: $space-1 $space-2 0 $space-2; font-size: $text-xs; font-weight: $weight-heavy; letter-spacing: $tracking; color: $color-text-dim; font-family: $font-mono; }
+.ag-cblock { padding: 2px $space-2 $space-1 $space-2; font-family: $font-mono; font-size: $text-sm; line-height: 1.4; -webkit-user-select: text; user-select: text; }
+.ag-cfield + .ag-cfield { border-top: $rule solid $color-ink; }
+.ag-ln { white-space: pre-wrap; word-break: break-all; word-wrap: break-word; padding-left: 2em; text-indent: -2em; }
+.rz-portrait .ag-hhead { font-size: 30px; }
+.rz-w0 .ag-hhead { font-size: 24px; }
+.rz-short .ag-hhead { font-size: 24px; }
+.rz-w0 .ag-step { width: 96px; }
+.rz-w0 .ag-hero.has-step .ag-hlabel { margin-right: 108px; }
+.rz-w0 .ag-hbody, .rz-w0 .ag-hstate { font-size: $text-sm; }
+
+/* ---- index: one ruled row per session */
+.ag-listbox { flex: 1 1 0px; display: flex; flex-direction: column; overflow: hidden; }
+.ag-list { flex: 1 1 0px; }
+.ag-more { flex: 1 1 auto; min-height: 44px; display: flex; align-items: center; justify-content: center; background: $color-surface; color: $color-ink; font-size: $text-sm; font-weight: $weight-heavy; letter-spacing: $tracking; cursor: pointer; }
+.ag-more.is-pressing { background: $color-ink; color: $color-on-ink; }
+.ag-moretext { width: 100%; text-align: center; }
+.ag-row { display: flex; flex-direction: row; flex-wrap: nowrap; height: 72px; background: $color-bg; color: $color-ink; cursor: pointer; overflow: hidden; }
+.ag-row { border-bottom: $rule solid $color-ink; flex: 0 0 auto; }
+.ag-numcell { width: 60px; flex: 0 0 60px; display: flex; align-items: center; justify-content: center; border-right: $rule solid $color-ink; }
+.ag-num { width: 100%; text-align: center; font-size: 26px; font-weight: $weight-heavy; font-variant-numeric: tabular-nums; }
+.ag-namecell { flex: 1 1 0px; display: flex; flex-direction: column; justify-content: center; padding: 0 $space-2; overflow: hidden; }
+.ag-name { font-size: $text-md; font-weight: $weight-heavy; }
+.ag-dim { margin-top: 2px; font-size: $text-sm; color: $color-text-dim; }
+.ag-state { width: 140px; flex: 0 0 140px; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; padding: 0 6px 0 10px; border-left: $rule solid $color-ink; overflow: hidden; background: $color-bg; color: $color-ink; }
+.ag-wordline { flex: 1 1 0px; font-size: $text-sm; font-weight: $weight-heavy; }
+.ag-glyph { display: inline-block; width: 1.2em; text-align: center; }
+.ag-age { width: 44px; flex: 0 0 44px; text-align: right; font-size: $text-xs; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ag-row.is-working .ag-state { background: $color-accent; color: $color-on-fill; }
+.ag-row.is-done .ag-state { background: $color-ok; color: $color-on-fill; }
+.ag-row.is-error .ag-state, .ag-row.is-wait-permission .ag-state { background: $color-urgent; color: $color-on-fill; }
+.ag-row.is-wait-input .ag-state { background: $color-warn; color: $color-on-fill; }
+.ag-row.is-sel .ag-numcell { background: $color-ink; color: $color-on-ink; }
+.ag-row.is-sel .ag-namecell { background: $color-surface; }
+.ag-row.is-pressing .ag-namecell { background: $color-ink; color: $color-on-ink; }
+.ag-row.is-pressing .ag-dim { color: $color-on-ink; }
+.ag-empty { padding: $space-3; }
+.ag-empty-t { font-size: $text-lg; font-weight: $weight-heavy; color: $color-ink; }
+.ag-empty-d { margin-top: $space-1; font-size: $text-sm; color: $color-text-dim; }
+.rz-w0 .ag-dim { display: none; }
+.rz-w0 .ag-row, .rz-portrait .ag-row { height: 64px; }
+/* usage panel: a ruled table, one fixed row per agent that HAS data. Label cell spans the row,
+   each window is one cell: "5시간 · 남음 38%" / reset time / a full-width flat bar (fill = used share). */
+.ag-upanel { display: flex; flex-direction: column; }
+.ag-uempty { border-top: $rule solid $color-ink; height: 44px; display: flex; align-items: center; padding: 0 $space-2; }
+.ag-uemptyt { width: 100%; font-size: $text-xs; font-weight: 700; color: $color-text-dim; }
+.ag-urow { border-top: $rule solid $color-ink; height: 64px; display: flex; flex-direction: row; flex-wrap: nowrap; overflow: hidden; }
+.ag-uname { width: 84px; flex: 0 0 84px; display: flex; align-items: center; padding: 0 $space-1 0 $space-2; background: $color-surface; border-right: $rule solid $color-ink; }
+.ag-unamet { width: 100%; font-size: 12px; font-weight: $weight-heavy; letter-spacing: 0.02em; color: $color-ink; }
+.ag-uwin { flex: 1 1 0px; display: flex; flex-direction: column; justify-content: center; padding: 0 $space-2; overflow: hidden; background: $color-bg; color: $color-ink; }
+.ag-urow.has-two .ag-uwin + .ag-uwin { border-left: $rule solid $color-ink; }
+.ag-ul1 { font-size: $text-xs; font-weight: $weight-heavy; }
+.ag-ul2 { font-size: 12px; font-weight: 700; color: $color-text-dim; }
+.ag-ubar { flex: 0 0 auto; height: 12px; margin-top: 4px; background: $color-bg; border: 2px solid $color-ink; overflow: hidden; }
+.ag-ufill { display: block; height: 100%; background: $color-ink; }
+.ag-ufill.is-warn { background: $color-warn; }
+.ag-ufill.is-urgent { background: $color-urgent; }
+.rz-w0 .ag-ifoot .ag-upanel { display: none; }
+.rz-w0 .ag-ul2 { display: none; }
+.rz-short .ag-urow { height: 52px; }
+.rz-short .ag-ul2 { display: none; }
+.ag-ifoot-row { height: 72px; display: flex; flex-direction: row; flex-wrap: nowrap; border-top: $rule solid $color-ink; }
+.ag-bgcell { width: 150px; flex: 0 0 150px; display: flex; align-items: center; padding: 0 $space-2; font-size: $text-xs; font-weight: 700; color: $color-text-dim; border-left: $rule solid $color-ink; }
+.ag-bgtext { width: 100%; }
+.ag-bgcell.is-warn { background: $color-warn; color: $color-on-fill; font-weight: $weight-heavy; }
+.rz-short .ag-ifoot-row { height: 56px; }
+
+/* ---- control band: fixed rows, fixed cells. Session variant and request variant have identical geometry. */
+.ag-bandvar { flex: 1 1 0px; display: flex; flex-direction: column; }
+.ag-brow { flex: 1 1 0px; display: flex; flex-direction: row; flex-wrap: nowrap; overflow: hidden; }
+.ag-brow + .ag-brow { border-top: $rule solid $color-ink; }
+.ag-lab { flex: 0 0 112px; display: flex; align-items: center; padding: 0 8px; background: $color-surface; border-right: $rule solid $color-ink; }
+.ag-labt { width: 100%; font-size: 12px; font-weight: $weight-heavy; letter-spacing: 0.02em; color: $color-ink; }
+.ag-cell {
+  position: relative; flex: 1 1 0px; display: flex; flex-direction: row; align-items: center; justify-content: center;
+  padding: 0 $space-1; text-align: center; overflow: hidden;
+  background: $color-bg; color: $color-ink; font-size: $text-md; font-weight: 700; letter-spacing: $tracking; cursor: pointer;
+}
+.ag-cell + .ag-cell { border-left: $rule solid $color-ink; }
+.ag-cell > div, .ag-cell > span { max-width: 100%; }
+.ag-cl, .ag-hl, .ag-pl { width: 100%; text-align: center; }
+.ag-pl { font-size: $text-sm; -webkit-box-pack: center; }
+.ag-cell.is-pressing { background: $color-ink; color: $color-on-ink; }
+.ag-cell.is-disabled { background: $color-surface; color: $color-text-dim; }
+.ag-prompt.is-armed { background: $color-accent; color: $color-on-fill; font-weight: $weight-heavy; }
+.ag-stop { flex: 0 0 150px; width: 150px; background: $color-urgent; color: $color-on-fill; font-weight: $weight-heavy; font-size: $text-sm; }
+.ag-stop.is-pressing { background: $color-urgent; color: $color-on-fill; }
+/* session band: prompt, focus and photo widths are whole pixels from layoutBand() (index.ts) */
+.ag-prompt, .ag-sfocus, .ag-photo { flex: 0 0 auto; }
+.ag-photo { font-size: $text-sm; }
+/* the native file input covers the whole cell (invisible) so the finger hits it directly */
+.ag-file { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 40px; cursor: pointer; }
+.ag-photoblock { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: pointer; }
+.ag-photo.is-busy { background: $color-accent; color: $color-on-fill; font-weight: $weight-heavy; }
+.ag-photo.is-focus { outline: $rule dashed $color-focus; outline-offset: -6px; }
+.ag-photo .ag-cl { font-variant-numeric: tabular-nums; }
+.ag-deny { flex: 0 0 32%; font-size: $text-lg; }
+.ag-approve { background: $color-ok; color: $color-on-fill; font-size: $text-lg; font-weight: $weight-heavy; }
+.ag-approve.is-pressing { background: $color-ok; color: $color-on-fill; }
+.ag-stop.is-disabled, .ag-approve.is-disabled { background: $color-surface; color: $color-text-dim; }
+.ag-preset { font-size: $text-sm; }
+/* hold-to-confirm: a flat bar along the bottom edge fills while the finger stays down */
+.ag-hold-fill { position: absolute; left: 0; bottom: 0; height: 12px; width: 100%; background: $color-ink; transform: scaleX(0); transform-origin: 0 50%; }
+.ag-approve.is-holding .ag-hold-fill { transform: scaleX(1); transition: transform 900ms linear; }
+.ag-stop.is-holding .ag-hold-fill { transform: scaleX(1); transition: transform 1000ms linear; }
+.rz-w0 .ag-lab { display: none; }
+.rz-w0 .ag-prompt:nth-child(4) { display: none; }
+.rz-w0 .ag-stop { flex-basis: 110px; width: 110px; }
+.rz-short .ag-lab { display: none; }
+.rz-short .ag-photo { display: none; }
+.rz-short .ag-awaydim { display: none; }
+.rz-short .ag-away { padding: 0 $space-2; }
+.rz-short .ag-stop { flex-basis: 96px; width: 96px; font-size: 12px; }
+.rz-short .ag-pl { font-size: 12px; }
+.rz-short .ag-hnote, .rz-short .ag-hphoto { display: none; }
+
+/* ---- toast: an ink slab across the top; errors red-orange */
+.ag-toast { position: absolute; left: 0; right: 0; top: 0; height: 44px; line-height: 38px; padding: 0 $space-3; background: $color-ink; color: $color-on-ink; border-bottom: $rule solid $color-ink; font-size: $text-md; font-weight: 700; text-align: center; opacity: 0; visibility: hidden; }
+.ag-toast.is-on { opacity: 1; visibility: visible; }
+.ag-toast.is-error { background: $color-urgent; color: $color-on-fill; }
+.ag-toast.is-on { cursor: pointer; }
+
+/* the link to the Mac is down: every control is dimmed like a disabled one (a tap says why) */
+.rz-linkdown .ag-cell, .rz-linkdown .ag-stop, .rz-linkdown .ag-approve, .rz-linkdown .ag-prompt.is-armed { background: $color-surface; color: $color-text-dim; }
+
+/* away toggle lives in the index footer but is a normal cell: declared after .ag-cell so its sizes win */
+.ag-away { flex: 1 1 0px; flex-direction: column; justify-content: center; align-items: stretch; padding: 0 $space-3; text-align: left; }
+.ag-awayline { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; height: 1.5em; font-size: $text-md; }
+.ag-awaylabel { flex: 0 0 auto; margin-right: $space-2; font-size: $text-md; font-weight: $weight-heavy; }
+.ag-awaystate { flex: 0 0 auto; width: 3em; height: 26px; line-height: 20px; text-align: center; border: 2px solid currentColor; font-size: $text-xs; font-weight: $weight-heavy; }
+.ag-awaydim { display: none; font-size: 12px; font-weight: 700; color: $color-text-dim; }
+.ag-away.is-on { background: $color-ink; color: $color-on-ink; }
+.ag-away.is-on .ag-awaystate { background: $color-on-ink; color: $color-ink; border-color: $color-on-ink; }
+.ag-away.is-on .ag-awaydim { color: $color-on-ink; }
+
+/* band variant for requests that cannot be answered here: an instruction and the way to the terminal */
+.ag-notecell { flex: 1 1 0px; display: flex; flex-direction: column; justify-content: center; padding: 0 $space-3; background: $color-bg; }
+.ag-notehead { font-size: $text-lg; font-weight: $weight-heavy; color: $color-ink; }
+.ag-notewhy { margin-top: 2px; font-size: $text-xs; font-weight: 700; color: $color-text-dim; }

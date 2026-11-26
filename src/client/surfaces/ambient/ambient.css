@@ -1,0 +1,79 @@
+/* Ambient poster on ONE 4-column grid: clock (4 columns) / info (2+2) / usage (1+1+1+1).
+   Cell widths are set in whole pixels by layoutGrid() so every vertical rule shares its x across rows.
+   The clock is a seven-segment display made of plain rectangles; unlit segments are a faint ghost. */
+.amb { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; color: $color-ink; background: $color-bg; overflow: hidden; }
+.amb-clockwrap { position: relative; flex: 1 1 0px; overflow: hidden; }
+.amb-clock { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: $color-bg; cursor: pointer; }
+/* long-press cue (same idiom as the connection cell): a flat bar fills along the bottom while the finger stays down */
+.amb-holdbar { position: absolute; left: 0; bottom: 0; height: 8px; width: 100%; background: $color-ink; transform: scaleX(0); transform-origin: 0 50%; }
+.amb-clock.is-holding .amb-holdbar { transform: scaleX(1); transition: transform 700ms linear; }
+.amb-hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: $text-sm; font-weight: 700; color: $color-text-dim; pointer-events: none; }
+/* face picker layer: covers exactly the clock cell; the live face stays visible between the strips */
+.amb-picker { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; outline: none; }
+.amb-pk-head { position: absolute; top: 0; left: 0; right: 0; height: 64px; padding: 6px $space-3 0 $space-3; background: $color-bg; border-bottom: $rule solid $color-ink; overflow: hidden; }
+.amb-pk-title { font-size: $text-md; font-weight: $weight-heavy; color: $color-ink; }
+.amb-pk-desc { font-size: $text-xs; font-weight: 700; color: $color-text-dim; }
+.amb-pk-nav { position: absolute; top: 64px; bottom: 92px; width: 64px; display: flex; align-items: center; justify-content: center; background: $color-bg; cursor: pointer; }
+.amb-pk-nav.is-prev { left: 0; border-right: $rule solid $color-ink; }
+.amb-pk-nav.is-next { right: 0; border-left: $rule solid $color-ink; }
+.amb-pk-nav.is-pressing { background: $color-ink; color: $color-on-ink; }
+.amb-pk-arrow { width: 100%; text-align: center; font-size: 30px; font-weight: $weight-heavy; color: inherit; }
+.amb-clockwrap.is-picking .amb-facebox { top: 64px; bottom: 92px; left: 64px; right: 64px; }
+.rz-short .amb-clockwrap.is-picking .amb-facebox { bottom: 64px; }
+.amb-pk-ticks { position: absolute; left: 0; right: 0; bottom: 64px; height: 28px; display: flex; align-items: center; justify-content: center; background: $color-bg; border-top: $rule solid $color-ink; }
+.amb-pk-tick { display: block; width: 14px; height: 14px; margin: 0 6px; border: 2px solid $color-ink; background: $color-bg; }
+.amb-pk-tick.is-cur { background: $color-ink; }
+.amb-pk-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; flex-direction: row; background: $color-bg; border-top: $rule solid $color-ink; }
+.amb-pk-ok { flex: 2 1 0px; display: flex; align-items: center; justify-content: center; background: $color-accent; color: $color-on-fill; cursor: pointer; }
+.amb-pk-no { flex: 1 1 0px; display: flex; align-items: center; justify-content: center; background: $color-bg; color: $color-ink; border-left: $rule solid $color-ink; cursor: pointer; }
+.amb-pk-ok.is-pressing, .amb-pk-no.is-pressing { background: $color-ink; color: $color-on-ink; }
+.amb-pk-btn { width: 100%; text-align: center; font-size: $text-lg; font-weight: $weight-heavy; }
+.rz-short .amb-pk-head { height: 36px; padding-top: 4px; }
+.rz-short .amb-pk-desc { display: none; }
+.rz-short .amb-pk-nav { top: 36px; bottom: 48px; }
+.rz-short .amb-pk-arrow { font-size: 22px; }
+.rz-short .amb-pk-ticks { display: none; }
+.rz-short .amb-pk-foot { height: 48px; }
+.rz-short .amb-clockwrap.is-picking .amb-facebox { top: 36px; bottom: 48px; }
+
+/* the clock face draws inside this box (absolutely positioned, clipped, sized in whole pixels by the host) */
+.amb-facebox { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+
+.amb-info { flex: 0 0 auto; height: 64px; display: flex; flex-direction: row; flex-wrap: nowrap; border-top: $rule solid $color-ink; }
+.amb-icell { height: 100%; flex: 0 0 auto; display: flex; align-items: center; padding: 0 $space-3; overflow: hidden; background: $color-bg; color: $color-ink; }
+.amb-scell { border-left: $rule solid $color-ink; }
+.amb-date { width: 100%; font-size: $text-lg; font-weight: $weight-heavy; }
+.amb-status { width: 100%; font-size: $text-lg; font-weight: $weight-heavy; }
+.amb-scell.is-notice { background: $color-surface; }
+.amb-scell.is-warn { background: $color-warn; color: $color-on-fill; }
+.amb-scell.is-urgent { background: $color-urgent; color: $color-on-fill; }
+
+.amb-usage { flex: 0 0 auto; display: flex; flex-direction: row; flex-wrap: wrap; border-top: $rule solid $color-ink; }
+.amb-ucell { height: 108px; flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 0 $space-3; overflow: hidden; background: $color-bg; color: $color-ink; border-left: $rule solid $color-ink; }
+.amb-ucell:first-child { border-left: 0; }
+.amb-ul { font-size: $text-xs; font-weight: $weight-heavy; letter-spacing: $tracking; }
+.amb-uv { margin-top: 2px; font-size: 26px; font-weight: $weight-heavy; font-variant-numeric: tabular-nums; }
+.amb-ubar { height: 12px; margin-top: 4px; background: $color-bg; border: 2px solid $color-ink; overflow: hidden; }
+.amb-ubarfill { display: block; height: 100%; background: $color-ink; }
+.amb-ur { margin-top: 3px; font-size: 12px; font-weight: 700; color: $color-text-dim; }
+.amb-ucell.is-warn .amb-ubarfill { background: $color-warn; }
+.amb-ucell.is-urgent .amb-ubarfill { background: $color-urgent; }
+.amb-ucell.is-empty .amb-ubar { visibility: hidden; }
+.amb-ucell.is-waiting .amb-uv { color: $color-text-dim; }
+.amb-ucell.is-media { background: $color-ok; color: $color-on-fill; }
+.amb-ucell.is-media .amb-ur { color: $color-on-fill; }
+
+/* portrait: usage becomes 2 x 2 on the 50 % line (a rule of the 4-column grid) */
+.rz-portrait .amb-ucell:nth-child(3) { border-left: 0; }
+.rz-portrait .amb-ucell:nth-child(3), .rz-portrait .amb-ucell:nth-child(4) { border-top: $rule solid $color-ink; }
+.rz-w0 .amb-ucell { height: 92px; padding: 0 $space-2; }
+.rz-w0 .amb-uv { font-size: 20px; }
+.rz-w0 .amb-ucell.is-waiting .amb-uv, .rz-short .amb-ucell.is-waiting .amb-uv { font-size: 17px; }
+.rz-w0 .amb-icell { padding: 0 $space-2; }
+.rz-w0 .amb-date, .rz-w0 .amb-status { font-size: $text-md; }
+.rz-short .amb-info { height: 48px; }
+.rz-short .amb-date, .rz-short .amb-status { font-size: $text-md; }
+.rz-short .amb-ucell { height: 64px; }
+.rz-short .amb-ul, .rz-short .amb-ur, .rz-short .amb-ubar { display: none; }
+.rz-short .amb-uv { font-size: 20px; margin-top: 0; }
+.amb-flip.is-sec .amb-flip-pin { background: $color-flip-sec; }
